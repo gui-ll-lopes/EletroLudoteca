@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f6e2a">
+<title>Guardião Solar · Economia Circular Fotovoltaica · IFSP Boituva</title>
+<style>
+:root{
+  --g:#32A041; --gd:#1f6e2a; --gl:#5cc06a; --r:#C8191E; --rd:#8f1015;
+  --ink:#142014; --paper:#f8f8f0;
+  --mono: ui-monospace,"Cascadia Mono","Consolas","Menlo","Courier New",monospace;
+  --u:2px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1f10;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(ellipse at 50% 30%,#1e5a2a 0%,#0e2b15 55%,#07140a 100%)}
+#app{position:fixed;inset:0}
+.shell{position:absolute;background:linear-gradient(155deg,#43b955 0%,#32A041 38%,#278a36 75%,#1f6e2a 100%);
+  box-shadow:inset 0 -.6vmin 0 rgba(0,0,0,.28),inset 0 .5vmin 0 rgba(255,255,255,.28),0 2vmin 5vmin rgba(0,0,0,.55)}
+.shell::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(circle at 20% 8%,rgba(255,255,255,.18),transparent 40%)}
+.bezel{position:absolute;background:#2d323c;box-shadow:inset 0 0 0 2px #1d2128,inset 0 3px 6px rgba(0,0,0,.5)}
+.bezel .lbl{position:absolute;left:0;right:0;text-align:center;color:#c9d1db;font-weight:800;letter-spacing:.08em;white-space:nowrap;overflow:hidden}
+.bezel .lbl b{color:#7ee08a}.bezel .lbl i{color:#ff6b6b;font-style:normal}
+.bezel .led{position:absolute;border-radius:50%;background:#ff3b3b;box-shadow:0 0 6px #ff3b3b}
+.bezel .ledt{position:absolute;color:#9aa3ad;font-weight:700}
+#screen{position:absolute;overflow:hidden;background:#000;image-rendering:pixelated}
+#cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#ui{position:absolute;inset:0;font-family:var(--mono);color:var(--ink);font-weight:700}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .28s}
+.brand{position:absolute;display:flex;align-items:center;gap:.6em;color:#eafbe9;font-weight:900;font-style:italic;letter-spacing:.02em;text-shadow:0 1px 0 rgba(0,0,0,.35);white-space:nowrap}
+.brand img{height:1.9em;background:#fff;border-radius:.35em;padding:.15em .3em}
+.brand span small{display:block;font-size:.62em;font-style:normal;font-weight:700;opacity:.85;letter-spacing:.12em}
+/* controles */
+.dpad{position:absolute;touch-action:none}
+.dpad .arm{position:absolute;background:#22262d;box-shadow:inset 0 -3px 0 rgba(0,0,0,.45),0 2px 3px rgba(0,0,0,.35)}
+.dpad .h{left:0;right:0;top:33.3%;height:33.4%;border-radius:8%}
+.dpad .v{top:0;bottom:0;left:33.3%;width:33.4%;border-radius:8%}
+.dpad .c{position:absolute;left:38%;top:38%;width:24%;height:24%;border-radius:50%;background:radial-gradient(#3a3f48,#22262d)}
+.dpad .tri{position:absolute;width:0;height:0;border:solid transparent;opacity:.5}
+.dpad.on-up .v{background:linear-gradient(#111 0 33%,#22262d 33%)}
+.dpad.on-down .v{background:linear-gradient(#22262d 67%,#111 67%)}
+.dpad.on-left .h{background:linear-gradient(90deg,#111 0 33%,#22262d 33%)}
+.dpad.on-right .h{background:linear-gradient(90deg,#22262d 67%,#111 67%)}
+.btn{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff5a5f,var(--r) 55%,var(--rd));
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),0 3px 5px rgba(0,0,0,.4);touch-action:none}
+.btn.on{transform:translateY(2px) scale(.96);box-shadow:inset 0 -1px 0 rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.4)}
+.btn i,.pill i{position:absolute;font-style:normal;font-weight:900;color:#0f3d17;white-space:nowrap}
+.pill{position:absolute;border-radius:999px;background:#2b3038;box-shadow:inset 0 -2px 0 rgba(0,0,0,.5);transform:rotate(-24deg);touch-action:none}
+.pill.on{background:#14171b}
+.grill{position:absolute;display:flex;gap:9%;transform:rotate(-28deg)}
+.grill span{flex:1;border-radius:999px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 0 rgba(0,0,0,.25)}
+.fsbtn{position:absolute;border:0;border-radius:.5em;background:rgba(0,0,0,.25);color:#eafbe9;font-weight:800;cursor:pointer}
+/* ---- UI dentro da tela ---- */
+.box{position:absolute;background:var(--paper);border:calc(var(--u)*1.1) solid #1a1a1a;border-radius:calc(var(--u)*2.4);
+  box-shadow:inset 0 0 0 calc(var(--u)*.8) var(--paper),inset 0 0 0 calc(var(--u)*1.7) var(--g)}
+.dlg{left:calc(var(--u)*2);right:calc(var(--u)*2);bottom:calc(var(--u)*2);height:calc(var(--u)*41);
+  padding:calc(var(--u)*4) calc(var(--u)*5);font-size:calc(var(--u)*6.1);line-height:1.27;cursor:pointer;z-index:20}
+.dlg .tx,.dlg .ms{position:absolute;left:calc(var(--u)*5);right:calc(var(--u)*5);top:calc(var(--u)*4);bottom:calc(var(--u)*3);overflow:hidden;word-wrap:break-word}
+.dlg .ms{visibility:hidden}
+.dlg.narrow{font-size:calc(var(--u)*5.6)}
+.dlg.narrow .tx,.dlg.narrow .ms{right:calc(var(--u)*79)}
+.dlg .nm{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*-6.4);background:var(--g);color:#fff;font-size:calc(var(--u)*5);
+  padding:calc(var(--u)*.6) calc(var(--u)*3);border-radius:calc(var(--u)*1.6) calc(var(--u)*1.6) 0 0;border:calc(var(--u)*.8) solid #1a1a1a;border-bottom:0}
+.dlg .nx{position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*2);color:var(--r);font-size:calc(var(--u)*5);animation:bob .6s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(calc(var(--u)*1.2))}}
+.c-g{color:#13802a}.c-r{color:var(--r)}.c-b{color:#1d4fb8}.c-y{color:#a86b00}
+.menu{right:calc(var(--u)*2);bottom:calc(var(--u)*45);padding:calc(var(--u)*3) calc(var(--u)*4) calc(var(--u)*3) calc(var(--u)*3);
+  font-size:calc(var(--u)*6);line-height:1.4;z-index:30;max-height:calc(var(--u)*96);overflow:hidden}
+.menu.wide{left:calc(var(--u)*2);font-size:calc(var(--u)*5.2)}
+.menu.top{bottom:auto;top:calc(var(--u)*2)}
+.menu.battle{bottom:calc(var(--u)*2);height:calc(var(--u)*41);width:calc(var(--u)*76);display:grid;grid-template-columns:1fr 1fr;align-content:center;font-size:calc(var(--u)*5.6)}
+.menu .it{padding-left:calc(var(--u)*6);position:relative;cursor:pointer;white-space:nowrap}
+.menu.wide .it{white-space:normal;line-height:1.2;margin:calc(var(--u)*1.2) 0}
+.menu .it.sel::before{content:"▶";position:absolute;left:0;color:var(--r)}
+.menu .it.dis{opacity:.4}
+.menu .ttl{font-size:calc(var(--u)*4.6);color:#fff;background:var(--g);margin:calc(var(--u)*-1) calc(var(--u)*-2) calc(var(--u)*1.5);padding:calc(var(--u)*.6) calc(var(--u)*2);border-radius:calc(var(--u)*1)}
+.panel{left:calc(var(--u)*1.5);right:calc(var(--u)*1.5);top:calc(var(--u)*1.5);bottom:calc(var(--u)*1.5);z-index:40;display:flex;flex-direction:column;padding:calc(var(--u)*2)}
+.panel .ph{background:var(--g);color:#fff;font-size:calc(var(--u)*5.4);padding:calc(var(--u)*1.2) calc(var(--u)*3);border-radius:calc(var(--u)*1.4);display:flex;justify-content:space-between;align-items:center;gap:calc(var(--u)*2)}
+.panel .ph.red{background:var(--r)}
+.panel .pb{flex:1;overflow-y:auto;overflow-x:hidden;padding:calc(var(--u)*2.5) calc(var(--u)*2);font-size:calc(var(--u)*4.9);line-height:1.33;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.panel .pf{font-size:calc(var(--u)*4);color:#555;text-align:right;padding-top:calc(var(--u)*1);border-top:calc(var(--u)*.5) dashed #bbb;cursor:pointer}
+.panel .pf b{color:var(--r)}
+.pb h4{margin:calc(var(--u)*2) 0 calc(var(--u)*1);color:var(--gd);font-size:1.05em;border-bottom:calc(var(--u)*.5) solid var(--g)}
+.pb p{margin:0 0 calc(var(--u)*2)}
+.pb ul{margin:0 0 calc(var(--u)*2);padding-left:1.2em}
+.pb table{width:100%;border-collapse:collapse;margin:calc(var(--u)*1) 0 calc(var(--u)*2)}
+.pb td,.pb th{border:calc(var(--u)*.4) solid #c9c9bd;padding:calc(var(--u)*.8) calc(var(--u)*1.2);text-align:left;vertical-align:top}
+.pb th{background:#e6f2e2}
+.pb .fx{background:#fff8e0;border-left:calc(var(--u)*1.2) solid #f2b233;padding:calc(var(--u)*1.5) calc(var(--u)*2.5);margin:calc(var(--u)*1.5) 0}
+.pb .warn{background:#fde8e8;border-left:calc(var(--u)*1.2) solid var(--r);padding:calc(var(--u)*1.5) calc(var(--u)*2.5);margin:calc(var(--u)*1.5) 0}
+.pb .ok{background:#e6f6e8;border-left:calc(var(--u)*1.2) solid var(--g);padding:calc(var(--u)*1.5) calc(var(--u)*2.5);margin:calc(var(--u)*1.5) 0}
+.pb .ref{font-size:.85em;color:#555;font-weight:600}
+.pb canvas,.pb svg{display:block;width:100%;height:auto;margin:calc(var(--u)*1) 0;border-radius:calc(var(--u)*1)}
+.lcd{background:#b9d8a0;color:#1b3010;border:calc(var(--u)*1) solid #333;border-radius:calc(var(--u)*1.5);padding:calc(var(--u)*2);font-size:1.15em;margin:calc(var(--u)*1) 0}
+.lcd .big{font-size:1.9em;letter-spacing:.04em}
+.bar{height:calc(var(--u)*3.2);background:#ddd;border-radius:calc(var(--u)*1);overflow:hidden;border:calc(var(--u)*.4) solid #555}
+.bar>i{display:block;height:100%;background:var(--g);transition:width .8s}
+.chips{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1)}
+.chip{font-size:.85em;padding:0 calc(var(--u)*1.5);border-radius:calc(var(--u)*1);background:#ddd;color:#333;border:calc(var(--u)*.4) solid #999}
+.chip.ok{background:#bfe8c4;border-color:#1f6e2a;color:#0f3d17}.chip.bad{background:#f6c3c3;border-color:var(--r);color:#7a0d10}
+.chip.skip{background:#ffe9a8;border-color:#a86b00;color:#5a3a00}.chip.cur{background:#fff;border-color:#1d4fb8;color:#1d4fb8}
+.hud{left:calc(var(--u)*1.5);top:calc(var(--u)*1.5);max-width:calc(var(--u)*120);font-size:calc(var(--u)*4.3);line-height:1.25;
+  padding:calc(var(--u)*1.4) calc(var(--u)*2.6);z-index:10;border-width:calc(var(--u)*.7);box-shadow:none;opacity:.94}
+.hud b{color:var(--r)}
+.vbar{right:calc(var(--u)*1.5);top:calc(var(--u)*1.5);width:calc(var(--u)*60);font-size:calc(var(--u)*4.2);padding:calc(var(--u)*1.4) calc(var(--u)*2.4);z-index:11;box-shadow:none;border-width:calc(var(--u)*.7)}
+.toast{position:absolute;left:50%;top:calc(var(--u)*47);transform:translateX(-50%);background:#1a1a1a;color:#fff;font-size:calc(var(--u)*5);
+  padding:calc(var(--u)*1.5) calc(var(--u)*4);border-radius:calc(var(--u)*2);z-index:60;white-space:nowrap;animation:tin .25s}
+.toast.g{background:var(--g)}.toast.r{background:var(--r)}
+@keyframes tin{from{opacity:0;transform:translate(-50%,calc(var(--u)*-3))}}
+.binfo{left:calc(var(--u)*2);top:calc(var(--u)*3);width:calc(var(--u)*96);padding:calc(var(--u)*2) calc(var(--u)*3);font-size:calc(var(--u)*4.6);line-height:1.3;z-index:15}
+.binfo .t{display:flex;justify-content:space-between;font-size:1.05em}
+.binfo .pw{display:flex;align-items:center;gap:calc(var(--u)*1.5);margin:calc(var(--u)*1) 0}
+.binfo .pw .bar{flex:1}
+.title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding-top:calc(var(--u)*8);z-index:5;pointer-events:none}
+.title .logo{font-size:calc(var(--u)*13.5);line-height:.95;color:#fff;letter-spacing:.02em;
+  text-shadow:calc(var(--u)*.9) calc(var(--u)*.9) 0 var(--rd),calc(var(--u)*-.6) calc(var(--u)*-.6) 0 var(--gd),0 0 calc(var(--u)*4) rgba(0,0,0,.4)}
+.title .sub{margin-top:calc(var(--u)*2.5);font-size:calc(var(--u)*5);color:#fff;background:var(--r);padding:calc(var(--u)*.8) calc(var(--u)*3);border-radius:calc(var(--u)*1.4)}
+.title .ifsp{position:absolute;bottom:calc(var(--u)*3);left:calc(var(--u)*3);height:calc(var(--u)*13);background:#fff;border-radius:calc(var(--u)*1.5);padding:calc(var(--u)*1)}
+.title .press{position:absolute;bottom:calc(var(--u)*24);left:0;right:0;font-size:calc(var(--u)*6.4);color:#fff;text-shadow:0 calc(var(--u)*.7) 0 #000;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:2.2em;height:2.2em;border-radius:50%;margin:0 .3em .3em 0;border:calc(var(--u)*.8) solid #1a1a1a;font-size:1.1em;color:#fff}
+.k{display:inline-block;border:calc(var(--u)*.4) solid #555;border-bottom-width:calc(var(--u)*.9);border-radius:calc(var(--u)*1);padding:0 calc(var(--u)*1);background:#fff;font-size:.9em}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="shell" id="shell">
+    <div class="bezel" id="bezel">
+      <div class="lbl" id="bzl"><b>◆</b> MATRIZ SOLAR · <i>ECONOMIA CIRCULAR</i> <b>◆</b></div>
+      <div class="led" id="led"></div><div class="ledt" id="ledt">BATERIA</div>
+      <div id="screen"><canvas id="cv" width="160" height="144"></canvas><div id="ui"></div><div id="fade"></div></div>
+    </div>
+    <div class="brand" id="brand"><img alt="IFSP Câmpus Boituva" src="data:image/png;base64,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"><span>GUARDIÃO SOLAR<small>COLOR · EDIÇÃO EDUCATIVA</small></span></div>
+    <div class="dpad" id="dpad"><div class="arm h"></div><div class="arm v"></div><div class="c"></div></div>
+    <div class="btn" id="bB" data-b="b"><i>B</i></div>
+    <div class="btn" id="bA" data-b="a"><i>A</i></div>
+    <div class="pill" id="bSel" data-b="select"><i>SELECT</i></div>
+    <div class="pill" id="bSta" data-b="start"><i>START</i></div>
+    <div class="grill" id="grill"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <button class="fsbtn" id="fsb" title="Tela cheia">⛶</button>
+  </div>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   GUARDIÃO SOLAR — motor do jogo (shell, entrada, gráficos, mapas, UI)
+   ===================================================================== */
+const $=s=>document.querySelector(s);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hash=(x,y)=>(((x*73856093)^(y*19349663)^(x*y*83492791))>>>0);
+const fmt=(n,d=1)=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const brl=n=>'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- estado global ---------------- */
+const G={
+  chapter:1, stage:'title', night:false, rain:false,
+  tasks:{scada:false,capina:0,ronda:{}}, flags:{},
+  stats:{sva:0,svb:0,r:0,man:0,nq:0,kg:0,money:0,pts:0,stolen:0,cinza:0},
+  chStats:null, badges:[], value:100, recycleDone:false,
+  opts:{sound:true,speed:1,hud:true}
+};
+const SAVE_KEY='guardiaoSolar_ifsp_v1';
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({chapter:G.chapter,stats:G.stats,badges:G.badges,opts:G.opts,recycleDone:G.recycleDone}));return true}catch(e){return false}}
+function loadGame(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s}catch(e){return null}}
+
+/* ---------------- áudio (beeps 8-bit) ---------------- */
+let AC=null;
+function unlockAudio(){ if(AC) { if(AC.state==='suspended') AC.resume(); return; }
+  try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){AC=null} }
+function tone(f,d,delay=0,type='square',vol=.045){
+  if(!G.opts.sound||!AC) return;
+  try{ const t=AC.currentTime+delay, o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0008,t+d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+.02);}catch(e){}
+}
+const SFX={
+  blip(){tone(1240,.018,0,'square',.018)},
+  sel(){tone(760,.04)},
+  ok(){tone(660,.07);tone(990,.12,.07)},
+  bad(){tone(196,.12,0,'sawtooth',.05);tone(147,.2,.1,'sawtooth',.05)},
+  bump(){tone(90,.06,0,'square',.05)},
+  cut(){tone(320,.03,0,'sawtooth',.04);tone(220,.04,.03,'sawtooth',.04)},
+  door(){tone(300,.05);tone(450,.05,.05)},
+  fan(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,i==5?.35:.1,i*.11,'square',.05))},
+  alarm(){for(let i=0;i<3;i++){tone(880,.12,i*.26,'square',.05);tone(660,.12,i*.26+.13,'square',.05)}},
+  thunder(){tone(60,.6,0,'sawtooth',.08);tone(45,.8,.1,'triangle',.08)},
+  coin(){tone(988,.06);tone(1318,.15,.06)}
+};
+
+/* ---------------- entrada (teclado + toque) ---------------- */
+const held={up:0,down:0,left:0,right:0,a:0,b:0,start:0,select:0};
+const DIRS=['up','down','left','right'];
+let dirStack=[];
+const rep={btn:null,t:0};
+function press(b){
+  unlockAudio();
+  if(held[b]) return; held[b]=1;
+  if(DIRS.includes(b)){ dirStack=dirStack.filter(d=>d!==b); dirStack.push(b); rep.btn=b; rep.t=performance.now()+330; }
+  route(b);
+}
+function release(b){ held[b]=0; if(DIRS.includes(b)){ dirStack=dirStack.filter(d=>d!==b); if(rep.btn===b) rep.btn=null; } }
+function curDir(){ return dirStack.length?dirStack[dirStack.length-1]:null }
+const KEYMAP={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',
+  KeyZ:'a',Space:'a',KeyK:'a',KeyX:'b',Escape:'b',Backspace:'b',KeyJ:'b',Enter:'start',ShiftLeft:'select',ShiftRight:'select',Tab:'select'};
+addEventListener('keydown',e=>{const b=KEYMAP[e.code]; if(!b) return; e.preventDefault(); if(!e.repeat) press(b);});
+addEventListener('keyup',e=>{const b=KEYMAP[e.code]; if(!b) return; e.preventDefault(); release(b);});
+addEventListener('blur',()=>{for(const k in held) release(k)});
+document.addEventListener('touchmove',e=>{ if(!e.target.closest||!e.target.closest('.pb')) e.preventDefault(); },{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault());
+document.addEventListener('contextmenu',e=>{ if(e.target.closest('#shell')) e.preventDefault(); });
+
+function bindBtn(el){
+  const b=el.dataset.b; const ids=new Set();
+  const down=e=>{e.preventDefault(); ids.add(e.pointerId); try{el.setPointerCapture(e.pointerId)}catch(_){}
+    el.classList.add('on'); press(b); if(navigator.vibrate) try{navigator.vibrate(8)}catch(_){} };
+  const up=e=>{ids.delete(e.pointerId); if(!ids.size){el.classList.remove('on'); release(b);} };
+  el.addEventListener('pointerdown',down); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
+  el.addEventListener('lostpointercapture',up);
+}
+['bA','bB','bSel','bSta'].forEach(id=>bindBtn(document.getElementById(id)));
+(function bindDpad(){
+  const el=$('#dpad'); let pid=null, cur=null;
+  const set=d=>{ if(d===cur) return; if(cur){release(cur);el.classList.remove('on-'+cur)} cur=d; if(d){press(d);el.classList.add('on-'+d); if(navigator.vibrate) try{navigator.vibrate(6)}catch(_){} } };
+  const calc=e=>{const r=el.getBoundingClientRect(); const x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2;
+    if(Math.hypot(x,y)<r.width*.1) return cur; return Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');};
+  el.addEventListener('pointerdown',e=>{e.preventDefault(); pid=e.pointerId; try{el.setPointerCapture(pid)}catch(_){} set(calc(e));});
+  el.addEventListener('pointermove',e=>{ if(e.pointerId!==pid) return; e.preventDefault(); set(calc(e)); });
+  const end=e=>{ if(e.pointerId!==pid) return; pid=null; set(null); };
+  el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end); el.addEventListener('lostpointercapture',end);
+})();
+$('#fsb').addEventListener('click',()=>{ const d=document.documentElement;
+  try{ if(!document.fullscreenElement&&!document.webkitFullscreenElement){ (d.requestFullscreen||d.webkitRequestFullscreen).call(d); }
+       else { (document.exitFullscreen||document.webkitExitFullscreen).call(document); } }catch(e){ toast('Tela cheia indisponível neste navegador'); } });
+
+/* ---------------- layout responsivo (portrait / paisagem) ---------------- */
+function px(el,o){ for(const k in o) el.style[k]=(typeof o[k]==='number')?o[k]+'px':o[k]; }
+function layout(){
+  const vv=window.visualViewport; const W=vv?vv.width:innerWidth, H=vv?vv.height:innerHeight;
+  const wide = W>H*1.05 && H<640;
+  const shell=$('#shell'), bez=$('#bezel'), scr=$('#screen'), brand=$('#brand'), dp=$('#dpad');
+  const A=$('#bA'),B=$('#bB'),SE=$('#bSel'),ST=$('#bSta'),gr=$('#grill'),lbl=$('#bzl'),led=$('#led'),ledt=$('#ledt'),fs=$('#fsb');
+  let sw,sh;
+  if(!wide){
+    const S=Math.min(W,H*0.6,560); const SH=Math.min(H,S*1.9);
+    px(shell,{left:(W-S)/2,top:(H-SH)/2,width:S,height:SH,borderRadius:`${S*.05}px ${S*.05}px ${S*.22}px ${S*.05}px`});
+    sw=Math.floor(S*0.84); sh=Math.floor(sw*0.9);
+    const bx=S*0.035,by=S*0.04,bw=S*0.93,padT=S*0.06,padX=(bw-sw)/2,padB=S*0.035;
+    px(bez,{left:bx,top:by,width:bw,height:padT+sh+padB,borderRadius:`${S*.025}px ${S*.025}px ${S*.11}px ${S*.025}px`,display:'block'});
+    px(scr,{left:padX,top:padT,width:sw,height:sh});
+    px(lbl,{top:S*.016,fontSize:S*.026}); px(led,{left:padX*.25,top:padT+sh*.35,width:S*.022,height:S*.022}); px(ledt,{display:'none'});
+    const bb=by+padT+sh+padB;
+    px(brand,{left:S*.06,top:bb+S*.025,fontSize:S*.042});
+    const startY=SH-S*0.11; const cy=(bb+S*.12+startY)/2;
+    const ds=Math.min(S*0.36,(startY-bb-S*.14)*0.95);
+    px(dp,{left:S*.24-ds/2,top:cy-ds/2,width:ds,height:ds});
+    const bs=Math.min(S*.165,ds*.48);
+    px(A,{left:S*.86-bs/2,top:cy-ds*.32-bs/2,width:bs,height:bs}); px(B,{left:S*.65-bs/2,top:cy-ds*.06-bs/2+ds*.12,width:bs,height:bs});
+    [A,B].forEach(e=>px(e.firstElementChild,{left:'50%',top:'100%',transform:'translate(-50%,10%)',fontSize:bs*.3}));
+    const pw=S*.15,ph=S*.042;
+    px(SE,{left:S*.36-pw/2,top:startY,width:pw,height:ph}); px(ST,{left:S*.58-pw/2,top:startY,width:pw,height:ph});
+    [SE,ST].forEach(e=>px(e.firstElementChild,{left:'50%',top:'115%',transform:'translateX(-50%)',fontSize:S*.026}));
+    px(gr,{display:'flex',left:S*.74,top:SH-S*.17,width:S*.2,height:S*.12}); gr.querySelectorAll('span').forEach(s=>s.style.height='100%');
+    px(fs,{right:S*.03,top:bb+S*.03,fontSize:S*.035,padding:`${S*.006}px ${S*.016}px`,left:'auto'});
+  } else {
+    px(shell,{left:0,top:0,width:W,height:H,borderRadius:`${H*.06}px`});
+    sh=Math.floor(Math.min(H*0.88,(W*0.56)*0.9)); sw=Math.floor(sh/0.9);
+    const padX=H*.045,padT=H*.06,padB=H*.03; const bw=sw+padX*2, bh=padT+sh+padB;
+    const bx=(W-bw)/2, by=(H-bh)/2;
+    px(bez,{left:bx,top:by,width:bw,height:bh,borderRadius:`${H*.03}px`,display:'block'});
+    px(scr,{left:padX,top:padT,width:sw,height:sh});
+    px(lbl,{top:H*.018,fontSize:H*.028}); px(led,{left:padX*.3,top:padT+sh*.3,width:H*.022,height:H*.022}); px(ledt,{display:'none'});
+    const side=(W-bw)/2; px(brand,{left:H*.04,top:H*.04,fontSize:Math.min(side*.048,H*.04)});
+    const ds=Math.min(side*.78,H*.46); px(dp,{left:side/2-ds/2,top:H*.56-ds/2,width:ds,height:ds});
+    const bs=Math.min(side*.3,H*.2);
+    px(A,{left:W-side/2+bs*.15,top:H*.48-bs/2,width:bs,height:bs}); px(B,{left:W-side/2-bs*1.15,top:H*.62-bs/2,width:bs,height:bs});
+    [A,B].forEach(e=>px(e.firstElementChild,{left:'50%',top:'100%',transform:'translate(-50%,6%)',fontSize:bs*.28}));
+    const pw=Math.min(side*.32,H*.17),ph=H*.06;
+    px(SE,{left:side/2-pw/2,top:H*.88,width:pw,height:ph}); px(ST,{left:W-side/2-pw/2,top:H*.88,width:pw,height:ph});
+    [SE,ST].forEach(e=>px(e.firstElementChild,{left:'50%',top:'110%',transform:'translateX(-50%)',fontSize:H*.03}));
+    px(gr,{display:'none'});
+    px(fs,{right:H*.04,top:H*.04,left:'auto',fontSize:H*.04,padding:`${H*.008}px ${H*.02}px`});
+  }
+  $('#screen').style.setProperty('--u',(sw/160)+'px');
+}
+addEventListener('resize',layout); if(window.visualViewport) visualViewport.addEventListener('resize',layout);
+addEventListener('orientationchange',()=>setTimeout(layout,250));
+
+/* ---------------- gráficos: canvas 160x144 ---------------- */
+const cv=$('#cv'), ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
+const TS=16, VW=160, VH=144;
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return [c,x]}
+
+/* mini-fonte 3x5 para placas e etiquetas */
+const F35={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111',
+ '6':'111100111101111','7':'111001010010010','8':'111101111101111','9':'111101111001111','A':'010101111101101','B':'110101110101110',
+ 'R':'110101110101101','S':'111100111001111','V':'101101101101010','!':'010010010000010','C':'111100100100111','E':'111100110100111',
+ 'I':'111010010010111','N':'110101101101101','U':'101101101101111','M':'101111111101101','O':'111101101101111','D':'110101101101110','L':'100100100100111','T':'111010010010010','P':'111101111100100','X':'101101010101101','G':'111100101101111','-':'000000111000000'};
+function txt35(c,s,x,y,col){ c.fillStyle=col; let cx=x; for(const ch of s){ const g=F35[ch]; if(g){ for(let i=0;i<15;i++) if(g[i]==='1') c.fillRect(cx+i%3,y+(i/3|0),1,1);} cx+=4; } }
+
+/* sprites de personagens 16x16 */
+const SPR={
+ down:["......kkkk......","....kkwwwwkk....","...kwwwwwwwwk...","..kwwwwwwwwwwk..","..kkkkkkkkkkkk..","...kssssssssk...","...kskssssksk...","...kssssssssk...",
+       "....kssssssk....","...kkggggggkk...","..kggggddggggk..","..ksgggddgggsk..","...kbbbbbbbbk...","...kbbbkkbbbk...","...kbbk..kbbk...","...kkk....kkk..."],
+ up:  ["......kkkk......","....kkwwwwkk....","...kwwwwwwwwk...","..kwwwwwwwwwwk..","..kkkkkkkkkkkk..","...khhhhhhhhk...","...khhhhhhhhk...","...khhhhhhhhk...",
+       "....khhhhhhk....","...kkggggggkk...","..kggggggggggk..","..ksggggggggsk..","...kbbbbbbbbk...","...kbbbkkbbbk...","...kbbk..kbbk...","...kkk....kkk..."],
+ left:[".....kkkk.......","...kkwwwwkk.....","..kwwwwwwwwk....",".kwwwwwwwwwwk...","kkkkkkkkkkkk....","..ksssshhhhk....","..kskssshhhk....","..ksssshhhhk....",
+       "...ksssshhk.....","....kgggggk.....","...kgggggggk....","...kgsggggggk...","...kbbbbbbbk....","...kbbbkbbbk....","...kbbk.kbbk....","...kkk..kkk....."]
+};
+const WALK={down:["...kbbbkkbbbk...","...kbbk..kkk....","...kkk.........."],up:["...kbbbkkbbbk...","...kbbk..kkk....","...kkk.........."],left:["...kbbbkbbk.....","....kbbkkk......","....kkk........."]};
+const PALS={
+ player:{k:'#1c241c',w:'#f8f8f8',s:'#f4c89c',h:'#4a3020',g:'#32A041',d:'#1f6e2a',b:'#2f4f8f'},
+ helena:{k:'#1c241c',w:'#C8191E',s:'#e0a878',h:'#2a1a10',g:'#f0f0f0',d:'#32A041',b:'#3a3a4a'},
+ caio:{k:'#1c241c',w:'#f2c200',s:'#c98a5a',h:'#1a1008',g:'#1f6e2a',d:'#5cc06a',b:'#2f4f8f'},
+ bia:{k:'#1c241c',w:'#ffffff',s:'#f4c89c',h:'#8a4a20',g:'#1d3f8a',d:'#5aa0ff',b:'#2a2a3a'},
+ terc:{k:'#1c241c',w:'#ff8a1a',s:'#c98a5a',h:'#1a1008',g:'#e0c000',d:'#806000',b:'#2f4f8f'},
+ pm:{k:'#1c241c',w:'#22305a',s:'#e0a878',h:'#1a1008',g:'#3a4a6a',d:'#22305a',b:'#22305a'}
+};
+const sprCache={};
+function sprite(pal,dir,frame){
+  const key=pal+dir+frame; if(sprCache[key]) return sprCache[key];
+  const base=dir==='right'?'left':dir; let rows=SPR[base].slice();
+  if(frame) { const w=WALK[base]; rows[13]=w[0];rows[14]=w[1];rows[15]=w[2]; }
+  const P=PALS[pal]; const [c,x]=mk(16,16);
+  rows.forEach((r,y)=>{ for(let i=0;i<16;i++){ const ch=r[i]; if(ch!=='.'&&P[ch]){x.fillStyle=P[ch];x.fillRect(i,y,1,1);} } });
+  let out=c;
+  if(dir==='right'||frame===2){ const [c2,x2]=mk(16,16); x2.translate(16,0); x2.scale(-1,1); x2.drawImage(c,0,0); out=c2; }
+  return sprCache[key]=out;
+}
+function truckSprite(dir){
+  const key='truck'+dir; if(sprCache[key]) return sprCache[key];
+  const [c,x]=mk(16,16); const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+  // desenhado apontando para baixo; depois rotacionado
+  R(3,0,10,11,'#f4f4f4'); R(3,0,10,1,'#1c241c'); R(3,0,1,11,'#1c241c'); R(12,0,1,11,'#1c241c');
+  R(4,4,8,2,'#32A041'); R(4,7,8,1,'#C8191E');
+  R(3,11,10,5,'#C8191E'); R(4,12,8,2,'#9fd0f0'); R(3,15,10,1,'#1c241c');
+  R(2,2,1,3,'#222'); R(13,2,1,3,'#222'); R(2,12,1,3,'#222'); R(13,12,1,3,'#222');
+  const [o,ox]=mk(16,16); ox.translate(8,8);
+  ox.rotate({down:0,up:Math.PI,left:Math.PI/2,right:-Math.PI/2}[dir]); ox.drawImage(c,-8,-8);
+  return sprCache[key]=o;
+}
+
+/* ---------------- tiles ---------------- */
+const SOLID=new Set('PXehFOGITMABWwtSHkqEzjcvmin psQUKJNVuZ'.replace(/ /g,'').split(''));
+const tileCache={};
+function varKey(ch,x,y){ if('.,=a'.includes(ch)) return hash(x,y)%6; if(ch==='J') return ((x%5)+5)%5; return 0; }
+function getTile(ch,x,y){ const v=varKey(ch,x,y); const key=ch+':'+v; if(tileCache[key]) return tileCache[key];
+  const [c,g]=mk(16,16); paintTile(g,ch,v,x,y); return tileCache[key]=c; }
+function paintTile(c,ch,v,vx,vy){
+  const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  const grass=()=>{ R(0,0,16,16,'#8fd46a'); const h=hash(vx*7+v,vy*3+v);
+    for(let i=0;i<4;i++){ R((h>>(i*5))&15,(h>>(i*5+2))&15,1,1,'#74bb55'); }
+    R((h>>3)&15,(h>>9)&15,1,1,'#b3e88a'); R((h>>13)&15,(h>>17)&15,2,1,'#78bf58');
+    if(v===5&&(h%3===0)){ R(6,6,3,3,'#fff'); R(7,7,1,1,'#C8191E'); } };
+  const path=()=>{ R(0,0,16,16,'#dcc590'); const h=hash(vx+11,vy+5); for(let i=0;i<5;i++) R((h>>(i*4))&15,(h>>(i*4+2))&15,1,1,i%2?'#bba571':'#efe0b0'); };
+  const floor=()=>{ R(0,0,16,16,'#e9e2cc'); R(0,0,16,1,'#d8cfb4'); R(0,0,1,16,'#d8cfb4'); R(8,8,1,1,'#d8cfb4'); };
+  const counter=(col='#cfd6dc',top='#e8ecef')=>{ floor(); R(0,7,16,9,col); R(0,7,16,2,top); R(0,15,16,1,'#8a949c'); };
+  const panel=()=>{ grass(); R(1,13,14,3,'#5f9e4a'); R(3,11,1,4,'#555'); R(12,11,1,4,'#555');
+    R(0,1,16,11,'#cfd6dc'); R(0,2,16,9,'#27489a'); [3,7,11].forEach(x=>R(x,2,1,9,'#4d72c9')); R(0,5,16,1,'#4d72c9'); R(0,8,16,1,'#4d72c9');
+    R(2,3,2,1,'#9cb8f0'); R(9,6,1,1,'#9cb8f0'); R(13,9,1,1,'#7f9fe0'); };
+  const wall=()=>{ R(0,0,16,16,'#f1e8d0'); R(0,14,16,2,'#c9b98f'); R(0,0,16,1,'#d9cba8'); };
+  switch(ch){
+    case '.': grass(); break;
+    case ',': R(0,0,16,16,'#78c35a'); [[1,4],[8,1],[4,9],[10,8],[13,3]].forEach(([x,y])=>{ R(x,y+3,1,3,'#2c6e2a');R(x+1,y+1,1,5,'#3f9a3c');R(x+2,y,1,6,'#2c6e2a');R(x+3,y+2,1,4,'#3f9a3c');}); break;
+    case '=': path(); break;
+    case 'P': panel(); break;
+    case 'X': panel(); [[8,6],[7,5],[6,4],[5,3],[9,7],[10,8],[11,9],[9,5],[10,4],[12,3],[7,7],[6,8],[5,9],[8,4],[8,3],[4,6],[3,6]].forEach(([x,y])=>R(x,y,1,1,'#f0f4ff')); R(7,5,3,3,'#dfe8ff'); R(12,8,2,2,'#b8c8f0'); break;
+    case 'e': grass(); R(1,13,14,3,'#6fae55'); R(3,11,1,4,'#555'); R(12,11,1,4,'#555'); R(0,1,16,1,'#aab3ba'); R(0,11,16,1,'#aab3ba'); R(7,1,1,11,'#aab3ba'); R(0,1,1,11,'#aab3ba'); break;
+    case 'h': panel(); R(5,4,5,5,'#7a4a2a'); R(6,5,3,3,'#ff8a1a'); R(7,6,1,1,'#ffe066'); break;
+    case 'F': case 'O': grass(); for(let y=0;y<16;y++)for(let x=0;x<16;x++) if((x+y)%4===0||(x-y+16)%4===0) R(x,y,1,1,'#b9c2c9');
+      R(0,1,16,1,'#7d878f'); R(0,0,2,16,'#6d777f'); R(14,0,2,16,'#6d777f');
+      if(ch==='O'){ R(3,3,10,12,'#8fd46a'); R(2,3,1,3,'#9aa3ab'); R(13,6,1,4,'#9aa3ab'); R(5,14,1,2,'#9aa3ab'); R(9,2,2,1,'#9aa3ab'); } break;
+    case 'G': path(); R(0,2,16,1,'#5d646b'); R(0,13,16,1,'#5d646b'); for(let x=1;x<16;x+=3) R(x,2,1,12,'#8a939b'); R(4,6,8,4,'#C8191E'); R(5,7,6,2,'#fff'); R(6,7,4,2,'#C8191E'); break;
+    case 'I': grass(); R(2,14,13,2,'#5f9e4a'); R(2,1,12,13,'#8f99a1'); R(3,2,10,11,'#e3e7ea'); R(4,3,5,3,'#1d3a2a'); R(5,4,2,1,'#5bff8a'); R(4,8,8,1,'#b0b8be'); R(4,10,8,1,'#b0b8be'); R(4,12,8,1,'#32A041'); break;
+    case 'T': grass(); R(2,14,12,2,'#5f9e4a'); R(1,5,2,8,'#5e7268'); R(13,5,2,8,'#5e7268'); R(3,4,10,10,'#7f9488'); R(3,4,10,1,'#9fb3a7');
+      [4,7,10].forEach(x=>{R(x,0,2,4,'#f0f0f0');R(x,1,2,1,'#b0b0b0')}); R(6,8,4,4,'#f2c200'); R(7,9,2,1,'#000'); R(7,10,1,1,'#000'); break;
+    case 'M': R(0,0,16,16,'#d9d4c4'); R(0,0,16,4,'#8a8f96'); R(0,4,16,1,'#6d7279'); R(4,7,8,5,'#9fd0f0'); R(4,7,8,1,'#6b5a3a'); R(0,15,16,1,'#9a9484'); break;
+    case 'A': R(0,0,16,16,'#32A041'); for(let y=3;y<16;y+=4) R(0,y,16,1,'#1f6e2a'); for(let y=1;y<16;y+=4) R((y*3)%8,y,1,2,'#1f6e2a'); R(0,0,16,1,'#5cc06a'); break;
+    case 'B': R(0,0,16,16,'#C8191E'); for(let y=3;y<16;y+=4) R(0,y,16,1,'#8f1015'); for(let y=1;y<16;y+=4) R((y*5)%8+2,y,1,2,'#8f1015'); R(0,0,16,1,'#e8484c'); break;
+    case 'W': wall(); break;
+    case 'w': wall(); R(3,3,10,8,'#6b5a3a'); R(4,4,8,6,'#9fd0f0'); R(7,4,1,6,'#6b5a3a'); R(4,6,8,1,'#6b5a3a'); R(5,5,2,1,'#e0f4ff'); break;
+    case 'D': wall(); R(4,3,8,13,'#5a3a20'); R(5,4,6,12,'#7a5434'); R(9,9,1,2,'#f2c200'); break;
+    case 'L': wall(); R(2,3,12,13,'#6d7279'); for(let y=5;y<16;y+=2) R(3,y,10,1,'#8a8f96'); break;
+    case 't': grass(); R(3,13,10,3,'#5f9e4a'); R(7,10,2,5,'#6b4a2a'); R(3,2,10,9,'#2f7d32'); R(2,4,12,5,'#2f7d32'); R(4,1,8,1,'#2f7d32'); R(5,3,3,2,'#58b34f'); R(9,6,2,1,'#58b34f'); R(4,10,8,1,'#245f27'); break;
+    case 'S': grass(); R(7,8,2,7,'#6b4a2a'); R(2,2,12,7,'#6b4a2a'); R(3,3,10,5,'#d8b47a'); R(4,4,8,1,'#6b4a2a'); R(4,6,6,1,'#6b4a2a'); break;
+    // interiores
+    case 'o': floor(); break;
+    case 'H': R(0,0,16,16,'#bfd3c6'); R(0,9,16,2,'#32A041'); R(0,13,16,3,'#8aa595'); R(0,0,16,1,'#a7bdb0'); break;
+    case 'k': floor(); R(0,9,16,7,'#8a6a44'); R(0,9,16,2,'#a8845a'); R(2,1,12,8,'#2a2f36'); R(3,2,10,5,'#0c2a18'); R(4,5,2,1,'#5bff8a'); R(6,4,2,1,'#5bff8a'); R(8,3,2,1,'#5bff8a'); R(10,4,2,1,'#5bff8a'); R(7,9,2,1,'#2a2f36'); break;
+    case 'q': R(0,0,16,16,'#bfd3c6'); R(1,2,14,10,'#6b4a2a'); R(2,3,12,8,'#c89a5a'); R(3,4,4,3,'#fff'); R(9,4,4,5,'#fffbe0'); R(4,8,3,2,'#e6f2e2'); R(5,4,1,1,'#C8191E'); R(10,4,1,1,'#32A041'); break;
+    case 'E': R(0,0,16,16,'#7a5634'); R(0,5,16,1,'#5a3e22'); R(0,10,16,1,'#5a3e22'); R(0,15,16,1,'#5a3e22');
+      [[1,'#C8191E'],[3,'#32A041'],[5,'#2f4f8f'],[7,'#f2c200'],[10,'#C8191E'],[12,'#e8e0c8']].forEach(([x,col])=>{R(x,1,2,4,col);R(x+1,6,2,4,col);R(x,11,2,4,col)}); break;
+    case 'z': floor(); R(1,3,14,12,'#5a3e22'); R(2,4,12,10,'#3f6fb5'); R(2,4,5,4,'#fff'); R(2,10,12,1,'#2f5595'); break;
+    case 'j': floor(); R(5,10,6,5,'#b5652a'); R(4,10,8,1,'#d07a3a'); R(6,3,4,7,'#2f7d32'); R(4,5,3,4,'#3f9a3c'); R(9,4,3,4,'#3f9a3c'); R(7,2,2,2,'#58b34f'); break;
+    case 'x': floor(); R(1,3,14,10,'#8f1015'); R(2,4,12,8,'#C8191E'); R(3,7,10,1,'#e8484c'); break;
+    case 'c': counter(); R(3,8,10,5,'#5b9fd0'); R(4,9,8,3,'#8cc8f0'); R(7,3,2,5,'#9aa3ab'); R(7,3,4,1,'#9aa3ab'); break;
+    case 'v': counter(); R(2,2,12,8,'#cfd6dc'); R(3,3,10,6,'#27489a'); R(6,3,1,6,'#4d72c9'); R(10,3,1,6,'#4d72c9'); R(3,6,10,1,'#4d72c9'); R(11,1,3,3,'#f2c200'); break;
+    case 'm': counter(); R(4,2,8,8,'#2a2a2a'); R(5,3,6,6,'#f2c200'); R(6,4,4,2,'#c8e8b0'); R(2,9,4,1,'#C8191E'); R(10,9,4,1,'#1a1a1a'); break;
+    case 'i': counter(); R(3,1,10,9,'#2b2f36'); R(4,2,8,5,'#0c2a18'); R(4,3,2,1,'#ff9a3a'); R(6,3,3,1,'#ff9a3a'); R(9,4,1,1,'#ff9a3a'); R(10,5,1,2,'#ff9a3a'); R(5,8,6,1,'#5bff8a'); break;
+    case 'n': R(0,0,16,16,'#15161c'); for(let x=1;x<16;x+=3) R(x,0,1,16,'#23252e'); R(12,2,2,2,'#ff3030'); R(0,15,16,1,'#000'); break;
+    case 'p': case 's': floor(); R(1,11,14,4,'#b88a52'); R(1,12,14,1,'#8a6438'); R(2,4,12,7,'#cfd6dc'); R(3,5,10,5,'#27489a'); R(3,7,10,1,'#4d72c9');
+      if(ch==='p'){ R(9,0,7,7,'#5a3a8a'); R(10,1,5,5,'#d9c8f5'); txt35(c,'R',11,1,'#5a3a8a'); } else { R(7,0,9,7,'#1f6e2a'); R(8,1,7,5,'#bfe8c4'); txt35(c,'SV',8,1,'#1f6e2a'); } break;
+    case 'Q': floor(); R(1,6,14,9,'#6d777f'); R(2,7,12,7,'#9aa3ab'); for(let x=3;x<14;x+=3) R(x,7,1,7,'#8a939b'); R(9,0,6,5,'#222'); R(10,1,4,2,'#5bff8a'); break;
+    case 'U': counter('#8a6a44','#a8845a'); R(1,3,14,1,'#d9dde0'); R(1,5,10,1,'#d9dde0'); R(12,2,3,4,'#C8191E'); R(13,3,1,2,'#9aa3ab'); break;
+    case 'K': R(0,0,16,16,'#1d2f6a'); for(let x=0;x<16;x+=2) R(x,0,1,16,'#16255a'); R(0,0,16,1,'#3a54a8'); R(0,15,16,1,'#0e1838');
+      if(vx%3===1&&vy%2===0){ R(5,5,6,6,'#32A041'); R(7,7,2,2,'#1d2f6a'); } break;
+    case 'J': { floor(); const col=['#bfe6ff','#c9ced3','#d9773a','#3a3a46','#e8d28a'][v]; R(2,4,12,11,'#b8b2a0'); R(3,5,10,9,'#f2f0e6'); R(2,1,2,4,'#b8b2a0'); R(12,1,2,4,'#b8b2a0'); R(3,8,10,3,col); } break;
+    case 'N': floor(); R(0,8,16,8,'#6b4a2a'); R(0,8,16,2,'#8a6a44'); R(4,3,8,5,'#2a2f36'); R(5,4,6,3,'#9fd0f0'); R(3,8,10,1,'#444'); break;
+    // estrada
+    case 'a': R(0,0,16,16,'#5b5d66'); { const h=hash(vx,vy); for(let i=0;i<4;i++) R((h>>(i*4))&15,(h>>(i*4+2))&15,1,1,'#6c6f78'); } R(7,7,2,2,'#f2c200'); break;
+    case '1': case '2': case '3': case '4': case '5': { R(0,0,16,16,'#5b5d66'); const col={1:'#f07a3c',2:'#2f9bd6',3:'#f2b233',4:'#f07a3c',5:'#e04a4a'}[ch];
+      R(3,2,10,12,'#fff'); R(2,3,12,10,'#fff'); R(4,3,8,10,col); R(3,4,10,8,col); txt35(c,ch,7,6,'#fff'); } break;
+    case 'V': grass(); R(7,9,2,6,'#555'); R(1,2,14,8,'#fff'); R(2,3,12,6,'#d62828'); txt35(c,'!',7,4,'#fff'); break;
+    case 'u': grass(); R(7,9,2,6,'#6b4a2a'); R(1,2,14,8,'#1f6e2a'); R(2,3,12,6,'#32A041'); txt35(c,'UFV',2,4,'#fff'); break;
+    case 'Z': R(0,0,16,16,'#1d2f6a'); for(let x=0;x<16;x+=2) R(x,4,1,12,'#16255a'); R(0,0,16,4,'#e9e2cc'); R(0,3,16,1,'#999'); R(5,9,6,7,'#0e1838'); R(6,1,4,2,'#32A041'); break;
+    default: R(0,0,16,16,'#f0f');
+  }
+}
+
+/* ---------------- mundo / mapas ---------------- */
+const world={map:null,p:{x:0,y:0,dir:'down',moving:false,t:0,nx:0,ny:0,step:0,truck:false},npcs:[],markers:[],busy:false,parts:[],flash:0};
+let scene='title';
+function setTile(x,y,ch){ const m=world.map; if(!m) return; m.t[y][x]=ch; }
+function tileAt(x,y){ const m=world.map; if(!m||x<0||y<0||x>=m.w||y>=m.h) return 'F'; return m.t[y][x]; }
+function npcAt(x,y){ return world.npcs.find(n=>n.x===x&&n.y===y&&!n.hidden); }
+function blocked(x,y){ const t=tileAt(x,y); if(SOLID.has(t)) return true; if(world.map.only&&!world.map.only.includes(t)) return true; if(npcAt(x,y)) return true; return false; }
+function loadMap(m,x,y,dir){ world.map=m; world.npcs=m.npcs||[]; Object.assign(world.p,{x,y,dir:dir||'down',moving:false,t:0}); world.markers=[]; world.parts=[]; if(m.onLoad) m.onLoad(); }
+
+/* ---------------- loop principal ---------------- */
+let last=performance.now(), T=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now; T+=dt;
+  // auto-repetição de direção nos menus
+  if(rep.btn&&held[rep.btn]&&modals.length&&now>rep.t){ rep.t=now+110; route(rep.btn); }
+  if(scene==='world') updateWorld(dt);
+  draw();
+  requestAnimationFrame(frame);
+}
+function canControl(){ return scene==='world'&&!world.busy&&!modals.length; }
+function updateWorld(dt){
+  const p=world.p;
+  if(p.moving){
+    const spd=(p.truck?9:5)*(held.b?1.8:1);
+    p.t+=dt*spd;
+    if(p.t>=1){ p.x=p.nx; p.y=p.ny; p.moving=false; p.t=0; p.step=(p.step+1)%4; onStep(p.x,p.y); }
+  }
+  if(!p.moving&&canControl()){
+    const d=curDir(); if(d){ const [dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];
+      p.dir=d; const nx=p.x+dx, ny=p.y+dy;
+      if(!blocked(nx,ny)){ p.moving=true; p.nx=nx; p.ny=ny; p.t=0; }
+      else if(!p.bumpCD||T>p.bumpCD){ p.bumpCD=T+.35; SFX.bump(); onBump(nx,ny); } }
+  }
+  world.parts=world.parts.filter(q=>(q.life-=dt)>0); world.parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt;});
+  if(world.flash>0) world.flash-=dt;
+}
+function onStep(x,y){ const m=world.map; if(m.onStep) m.onStep(x,y); }
+function onBump(x,y){ const m=world.map; if(m.onBump) m.onBump(x,y); }
+function facing(){ const p=world.p; const [dx,dy]={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[p.dir]; return [p.x+dx,p.y+dy]; }
+async function runScript(fn){ if(world.busy) return; world.busy=true; try{ await fn(); }catch(e){ console.error(e); } world.busy=false; }
+
+function worldBtn(b){
+  if(b==='a'){ const [fx,fy]=facing(); const n=npcAt(fx,fy);
+    if(n){ n.dir={up:'down',down:'up',left:'right',right:'left'}[world.p.dir]; if(n.talk) runScript(n.talk); return; }
+    const m=world.map; if(m.onInteract) runScript(()=>m.onInteract(fx,fy,tileAt(fx,fy))); }
+  else if(b==='start'){ runScript(startMenu); }
+  else if(b==='select'){ G.opts.hud=!G.opts.hud; updateHud(); SFX.sel(); }
+}
+
+/* ---------------- desenho ---------------- */
+function draw(){
+  ctx.setTransform(1,0,0,1,0,0);
+  if(scene==='world') drawWorld();
+  else if(scene==='title') drawTitle();
+  else if(scene==='battle') drawBattle();
+  else { ctx.fillStyle='#000'; ctx.fillRect(0,0,VW,VH); }
+}
+function camera(){
+  const m=world.map,p=world.p; const wx=(p.moving?p.x+(p.nx-p.x)*p.t:p.x)*TS, wy=(p.moving?p.y+(p.ny-p.y)*p.t:p.y)*TS;
+  let cx=wx+8-VW/2, cy=wy+8-VH/2;
+  if(m.w*TS<=VW) cx=(m.w*TS-VW)/2; else cx=clamp(cx,0,m.w*TS-VW);
+  if(m.h*TS<=VH) cy=(m.h*TS-VH)/2; else cy=clamp(cy,0,m.h*TS-VH);
+  return [Math.round(cx),Math.round(cy),wx,wy];
+}
+let nightC=null;
+function drawWorld(){
+  const m=world.map; if(!m) return; const [cx,cy,pwx,pwy]=camera();
+  ctx.fillStyle=m.bg||'#000'; ctx.fillRect(0,0,VW,VH);
+  const x0=Math.floor(cx/TS), y0=Math.floor(cy/TS);
+  for(let ty=y0;ty<=y0+10;ty++) for(let tx=x0;tx<=x0+11;tx++){
+    if(tx<0||ty<0||tx>=m.w||ty>=m.h) continue; const ch=m.t[ty][tx];
+    const sx=tx*TS-cx, sy=ty*TS-cy; ctx.drawImage(getTile(ch,tx,ty),sx,sy);
+    if(ch==='I'){ const al=m.alarmInv&&m.alarmInv(tx,ty); ctx.fillStyle=al?((T*3|0)%2?'#ff2a2a':'#5a0000'):((T*1.2|0)%4?'#4dff7a':'#1f8a3a'); ctx.fillRect(sx+11,sy+4,2,2); }
+    if(ch==='h'){ if(Math.random()<.08) world.parts.push({x:tx*16+8,y:ty*16+5,vx:(Math.random()-.5)*6,vy:-10,g:-2,life:1.4,col:'#9a9a9a'}); }
+    if(ch==='k'&&(T*4|0)%2){ ctx.fillStyle='#5bff8a'; ctx.fillRect(sx+11,sy+3,1,1); }
+  }
+  // entidades
+  const ents=world.npcs.filter(n=>!n.hidden).map(n=>({x:n.x*TS,y:n.y*TS,img:sprite(n.pal,n.dir,0),gx:n.x,gy:n.y}));
+  const p=world.p; const fr=p.moving&&p.t>.25&&p.t<.85?(p.step%2?1:2):0;
+  ents.push({x:pwx,y:pwy,img:p.truck?truckSprite(p.dir):sprite('player',p.dir,(p.dir==='left'||p.dir==='right')?(fr?1:0):fr),gx:Math.round(pwx/16),gy:Math.round(pwy/16),pl:1});
+  ents.sort((a,b)=>a.y-b.y);
+  for(const e of ents){ const sx=Math.round(e.x-cx), sy=Math.round(e.y-cy)-(e.pl&&!p.truck?2:0);
+    ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fillRect(sx+3,sy+14+(e.pl&&!p.truck?2:0),10,2);
+    ctx.drawImage(e.img,sx,sy);
+    if(tileAt(e.gx,e.gy)===','&&!(e.pl&&p.truck)){ const t=getTile(',',e.gx,e.gy); ctx.drawImage(t,0,9,16,7,Math.round(e.gx*16-cx),Math.round(e.gy*16-cy)+9,16,7); }
+  }
+  // partículas
+  for(const q of world.parts){ ctx.fillStyle=q.col; ctx.fillRect(Math.round(q.x-cx),Math.round(q.y-cy),q.s||1,q.s||1); }
+  // marcadores "!"
+  for(const mk of world.markers){ const sx=mk.x*16-cx+4, sy=mk.y*16-cy-10+Math.round(Math.sin(T*6)*1.5);
+    ctx.fillStyle='#1a1a1a'; ctx.fillRect(sx-1,sy-1,10,11); ctx.fillStyle=mk.col||'#C8191E'; ctx.fillRect(sx,sy,8,9); ctx.fillStyle='#fff'; ctx.fillRect(sx+3,sy+1,2,4); ctx.fillRect(sx+3,sy+6,2,2); }
+  // chuva
+  if(G.rain&&m.outdoor){ ctx.strokeStyle='rgba(200,220,255,.55)'; ctx.beginPath();
+    for(let i=0;i<70;i++){ const rx=(i*37+T*240*((i%3)+1))%170-5, ry=(i*53+T*300)%150-5; ctx.moveTo(rx,ry); ctx.lineTo(rx-2,ry+6);} ctx.stroke();
+    ctx.fillStyle='rgba(20,30,60,.25)'; ctx.fillRect(0,0,VW,VH);
+    if(Math.random()<.004){ world.flash=.18; SFX.thunder(); } }
+  // noite
+  if(G.night&&m.outdoor){ if(!nightC) nightC=mk(VW,VH); const [nc,nx]=nightC;
+    nx.globalCompositeOperation='source-over'; nx.clearRect(0,0,VW,VH); nx.fillStyle='rgba(4,8,30,.86)'; nx.fillRect(0,0,VW,VH);
+    nx.globalCompositeOperation='destination-out';
+    const lx=pwx-cx+8, ly=pwy-cy+8; const dx={up:0,down:0,left:-1,right:1}[p.dir]*14, dy={up:-1,down:1,left:0,right:0}[p.dir]*14;
+    let gr=nx.createRadialGradient(lx+dx,ly+dy,4,lx+dx,ly+dy,40); gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+    nx.fillStyle=gr; nx.beginPath(); nx.arc(lx+dx,ly+dy,40,0,7); nx.fill();
+    gr=nx.createRadialGradient(lx,ly,2,lx,ly,18); gr.addColorStop(0,'rgba(0,0,0,.9)'); gr.addColorStop(1,'rgba(0,0,0,0)'); nx.fillStyle=gr; nx.beginPath(); nx.arc(lx,ly,18,0,7); nx.fill();
+    (m.lights||[]).forEach(([x,y])=>{ const sx=x*16-cx+8, sy=y*16-cy+8; const g2=nx.createRadialGradient(sx,sy,1,sx,sy,22); g2.addColorStop(0,'rgba(0,0,0,.85)'); g2.addColorStop(1,'rgba(0,0,0,0)'); nx.fillStyle=g2; nx.beginPath(); nx.arc(sx,sy,22,0,7); nx.fill(); });
+    ctx.drawImage(nc,0,0);
+    for(const mk of world.markers){ const sx=mk.x*16-cx+4, sy=mk.y*16-cy-10+Math.round(Math.sin(T*6)*1.5); ctx.fillStyle=mk.col||'#C8191E'; ctx.fillRect(sx,sy,8,9); ctx.fillStyle='#fff'; ctx.fillRect(sx+3,sy+1,2,4); ctx.fillRect(sx+3,sy+6,2,2); }
+  }
+  if(world.flash>0){ ctx.fillStyle=`rgba(255,255,255,${Math.min(1,world.flash*5)})`; ctx.fillRect(0,0,VW,VH); }
+}
+
+/* tela de título */
+function drawTitle(){
+  const g=ctx.createLinearGradient(0,0,0,VH); g.addColorStop(0,'#2a8fd8'); g.addColorStop(.55,'#9fd8ff'); g.addColorStop(.56,'#8fd46a'); g.addColorStop(1,'#5f9e4a');
+  ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+  // sol
+  const sx=128,sy=22; ctx.fillStyle='#ffe066'; for(let i=0;i<12;i++){ const a=i/12*Math.PI*2+T*.4; ctx.fillRect(sx+Math.cos(a)*16-1,sy+Math.sin(a)*16-1,3,3);} ctx.beginPath(); ctx.arc(sx,sy,10,0,7); ctx.fill();
+  ctx.fillStyle='#fff6b0'; ctx.beginPath(); ctx.arc(sx-3,sy-3,3,0,7); ctx.fill();
+  // nuvens
+  ctx.fillStyle='rgba(255,255,255,.9)'; [[(T*6)%200-30,58],[(T*4+90)%200-30,46]].forEach(([x,y])=>{ctx.fillRect(x,y,22,5);ctx.fillRect(x+4,y-3,12,3);});
+  // fileiras de painéis em perspectiva
+  for(let r=0;r<4;r++){ const y=86+r*14, sh=6+r*2; for(let x=-10+((r%2)*8);x<170;x+=18+r*2){ ctx.fillStyle='#555'; ctx.fillRect(x+3,y+sh,1,3); ctx.fillStyle='#cfd6dc'; ctx.fillRect(x,y,16+r*2,sh); ctx.fillStyle='#27489a'; ctx.fillRect(x+1,y+1,14+r*2,sh-2); ctx.fillStyle='#6f8fe0'; ctx.fillRect(x+2,y+1,3,1);} }
+  // personagem
+  ctx.drawImage(sprite('player','down',(T*2|0)%2?1:0),72,124);
+}
+
+/* ---------------- UI (overlay HTML) ---------------- */
+const UI=$('#ui');
+const modals=[];
+function route(b){
+  const m=modals[modals.length-1];
+  if(m){ m.onBtn&&m.onBtn(b); return; }
+  if(scene==='world'&&!world.busy) worldBtn(b);
+  else if(scene==='title'&&titleHook) titleHook(b);
+}
+let titleHook=null;
+function el(tag,cls,html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+function toast(msg,cls=''){ const t=el('div','toast '+cls,msg); UI.appendChild(t); setTimeout(()=>t.remove(),1900); }
+async function fadeOut(){ $('#fade').style.opacity=1; await sleep(300); }
+async function fadeIn(){ $('#fade').style.opacity=0; await sleep(300); }
+
+/* texto com marcação {g} {r} {b} {y} {/} ; '|' quebra de página ; '\n' quebra de linha */
+function parseRich(text){ const out=[]; let cls=''; for(let i=0;i<text.length;i++){ const c=text[i];
+  if(c==='{'){ const j=text.indexOf('}',i); if(j>i&&j-i<=3){ const tg=text.slice(i+1,j); cls=tg==='/'?'':'c-'+tg; i=j; continue; } }
+  out.push({c,cls}); } return out; }
+function renderRich(chars,n=chars.length){ let h='',cur=null; for(let i=0;i<n;i++){ const {c,cls}=chars[i];
+  if(cls!==cur){ if(cur) h+='</span>'; if(cls) h+=`<span class="${cls}">`; cur=cls||null; }
+  h+= c==='\n'?'<br>':esc(c); } if(cur) h+='</span>'; return h; }
+let DLG=null;
+function getDlg(){ if(DLG&&DLG.isConnected) return DLG;
+  DLG=el('div','box dlg'); DLG.innerHTML='<div class="nm" style="display:none"></div><div class="ms"></div><div class="tx"></div><div class="nx" style="display:none">▼</div>';
+  DLG.addEventListener('pointerdown',e=>{e.preventDefault(); e.stopPropagation(); const m=modals[modals.length-1]; if(m&&m.dlg) m.onBtn('a');});
+  UI.appendChild(DLG); return DLG; }
+function hideDlg(){ if(DLG){ DLG.remove(); DLG=null; } }
+function paginate(chars,box){
+  const ms=box.querySelector('.ms'); const pages=[]; let cur=[]; let word=[];
+  const fits=arr=>{ ms.innerHTML=renderRich(arr); return ms.scrollHeight<=ms.clientHeight+1; };
+  const pushWord=()=>{ if(!word.length) return; const test=cur.concat(word); if(fits(test)||!cur.length){ cur=test; } else { while(cur.length&&cur[cur.length-1].c===' ') cur.pop(); pages.push(cur); cur=word.filter((ch,i)=>!(i===0&&ch.c===' ')); } word=[]; };
+  for(const ch of chars){
+    if(ch.c==='|'){ pushWord(); if(cur.length) pages.push(cur); cur=[]; continue; }
+    word.push(ch); if(ch.c===' '||ch.c==='\n') pushWord();
+  }
+  pushWord(); if(cur.length) pages.push(cur); return pages.length?pages:[[]];
+}
+function say(text,o={}){
+  return new Promise(res=>{
+    const box=getDlg(); const nm=box.querySelector('.nm'), tx=box.querySelector('.tx'), nx=box.querySelector('.nx');
+    if(o.name){ nm.style.display=''; nm.textContent=o.name; } else nm.style.display='none'; box.classList.toggle('narrow',!!o.narrow);
+    const pages=paginate(parseRich(text),box); let pi=0, n=0, typing=true, timer=null;
+    const speed=[1,2,4,999][G.opts.speed]||2;
+    const show=()=>{ tx.innerHTML=renderRich(pages[pi],Math.min(n,pages[pi].length)); };
+    const startPage=()=>{ n=0; typing=true; nx.style.display='none'; clearInterval(timer);
+      timer=setInterval(()=>{ n+=speed; if(n%4<speed) SFX.blip(); if(n>=pages[pi].length){ n=pages[pi].length; endType(); } show(); },16); show(); };
+    const endType=()=>{ typing=false; clearInterval(timer); show(); const lastP=pi===pages.length-1;
+      if(lastP&&o.keep){ modals.splice(modals.indexOf(md),1); res(); return; } nx.style.display=''; };
+    const md={dlg:true,onBtn(b){ if(b!=='a'&&b!=='b') return; if(typing){ n=pages[pi].length; endType(); return; }
+        SFX.sel(); if(pi<pages.length-1){ pi++; startPage(); } else { modals.splice(modals.indexOf(md),1); if(!o.keep) hideDlg(); res(); } }};
+    modals.push(md); startPage();
+  });
+}
+function choose(opts,o={}){
+  return new Promise(res=>{
+    const wide=o.wide||(!o.battle&&opts.some(s=>String(s).replace(/<[^>]+>/g,'').length>15));
+    const m=el('div','box menu'+(wide?' wide':'')+(o.battle?' battle':'')+(o.top?' top':''));
+    if(o.title) m.appendChild(el('div','ttl',o.title));
+    const its=opts.map((s,i)=>{ const it=el('div','it'+(o.disabled&&o.disabled[i]?' dis':''),s); it.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation(); sel=i; upd(); pick();}); m.appendChild(it); return it; });
+    if(!DLG&&!o.top&&!o.battle) m.style.bottom='calc(var(--u)*2)';
+    UI.appendChild(m); let sel=clamp(o.def||0,0,opts.length-1);
+    const upd=()=>its.forEach((it,i)=>it.classList.toggle('sel',i===sel)); upd();
+    const close=v=>{ modals.splice(modals.indexOf(md),1); m.remove(); res(v); };
+    const pick=()=>{ if(o.disabled&&o.disabled[sel]){ SFX.bump(); return; } SFX.sel(); close(sel); };
+    const md={onBtn(b){ const cols=o.battle?2:1;
+      if(b==='up'){ sel=(sel-cols+opts.length)%opts.length; SFX.blip(); upd(); }
+      else if(b==='down'){ sel=(sel+cols)%opts.length; SFX.blip(); upd(); }
+      else if(b==='left'&&cols===2){ sel=sel%2?sel-1:sel; upd(); } else if(b==='right'&&cols===2){ sel=sel%2?sel:Math.min(sel+1,opts.length-1); upd(); }
+      else if(b==='a') pick(); else if(b==='b'&&o.cancel!==false){ SFX.sel(); close(-1); } }};
+    modals.push(md);
+  });
+}
+async function ask(text,opts,o={}){ await say(text,{keep:true,name:o.name}); const r=await choose(opts,{cancel:false,...o}); hideDlg(); return r; }
+function panel(html,o={}){
+  return new Promise(res=>{
+    const p=el('div','box panel'); p.innerHTML=`<div class="ph ${o.red?'red':''}"><span>${o.title||''}</span><span>${o.tag||''}</span></div><div class="pb">${html}</div><div class="pf"><b>A</b> ${o.btn||'continuar'} · ▲▼ rolar</div>`;
+    UI.appendChild(p); const pb=p.querySelector('.pb'); let ready=!o.lock;
+    const close=()=>{ if(!ready){ SFX.bump(); return; } SFX.sel(); modals.splice(modals.indexOf(md),1); p.remove(); res(); };
+    p.querySelector('.pf').addEventListener('pointerdown',e=>{e.preventDefault();close();});
+    const md={onBtn(b){ const st=pb.clientHeight*.4; if(b==='up') pb.scrollBy({top:-st,behavior:'smooth'}); else if(b==='down') pb.scrollBy({top:st,behavior:'smooth'}); else if(b==='a'||b==='b') close(); }};
+    modals.push(md);
+    if(o.onOpen){ Promise.resolve(o.onOpen(p,pb)).then(()=>{ready=true;}); } else ready=true;
+    if(o.lock) setTimeout(()=>{ready=true},o.lock);
+  });
+}
+let HUD=null;
+function updateHud(){
+  if(!HUD||!HUD.isConnected){ HUD=el('div','box hud'); UI.appendChild(HUD); HUD.addEventListener('pointerdown',e=>{e.preventDefault(); press('select'); release('select');}); }
+  HUD.style.display=(scene==='world'&&G.opts.hud&&objective())?'':'none';
+  HUD.innerHTML=objective();
+}
+let VBAR=null;
+function showValueBar(on){ if(on){ if(!VBAR||!VBAR.isConnected){ VBAR=el('div','box vbar'); UI.appendChild(VBAR);} const v=G.value; const col=v>70?'#32A041':v>40?'#f2b233':'#C8191E';
+  VBAR.innerHTML=`VALOR RESIDUAL <b style="color:${col}">${v}%</b><div class="bar"><i style="width:${v}%;background:${col}"></i></div>`; } else if(VBAR){ VBAR.remove(); VBAR=null; } }
+function addPts(n,why){ G.stats.pts+=n; if(G.chStats) G.chStats.pts+=n; if(n) toast((n>0?'+':'')+n+' pts'+(why?' · '+why:''),n>0?'g':'r'); }
+async function quiz(text,opts,correct,exp,o={}){
+  const i=await ask(text,opts,o); const ok=Array.isArray(correct)?correct.includes(i):i===correct;
+  if(ok){ SFX.ok(); addPts(o.pts??10); await say('{g}✔ Correto!{/} '+exp,{name:o.name}); }
+  else { SFX.bad(); addPts(o.miss??0); await say('{r}✘ Não é bem assim.{/} '+exp,{name:o.name}); }
+  return {ok,i};
+}
+
+/* =====================================================================
+   MAPAS
+   ===================================================================== */
+const MAPS={};
+function grid(W,H,ch){ return [...Array(H)].map(()=>Array(W).fill(ch)); }
+const INV=[[14,5],[29,5],[14,14],[29,14]];
+const CHECKS=[{k:'inv1',x:14,y:5,n:'INV-1'},{k:'inv2',x:29,y:5,n:'INV-2'},{k:'inv3',x:14,y:14,n:'INV-3'},{k:'inv4',x:29,y:14,n:'INV-4'},{k:'trafo',x:20,y:22,n:'Transformador'},{k:'gate',x:15,y:29,n:'Portão'}];
+function invIndex(x,y){ return INV.findIndex(([a,b])=>a===x&&b===y); }
+
+function buildPlant(){
+  const W=32,H=30, t=grid(W,H,'.'); const S=(x,y,c)=>{ if(x>=0&&y>=0&&x<W&&y<H) t[y][x]=c; };
+  for(let x=0;x<W;x++){S(x,0,'F');S(x,H-1,'F');} for(let y=0;y<H;y++){S(0,y,'F');S(W-1,y,'F');}
+  for(let y=1;y<H-1;y++){S(15,y,'=');S(16,y,'=');}
+  for(let x=1;x<W-1;x++){S(x,10,'=');S(x,19,'=');}
+  S(15,H-1,'G');S(16,H-1,'G');
+  [[2,2],[17,2],[2,11],[17,11]].forEach(([ox,oy],si)=>{
+    for(let r=0;r<4;r++) for(let x=ox;x<ox+12;x++) S(x,oy+2*r,'P');
+    for(let r=0;r<4;r++) for(let x=ox;x<ox+12;x++){ const y=oy+2*r+1; if(t[y][x]==='.'&&hash(x*3+si,y*7)%9<4) S(x,y,','); }
+  });
+  for(let y=1;y<H-1;y++){ if(hash(1,y)%3===0&&t[y][1]==='.') S(1,y,','); if(hash(30,y)%3===0&&t[y][30]==='.') S(30,y,','); }
+  INV.forEach(([x,y])=>S(x,y,'I'));
+  for(let x=3;x<=8;x++){S(x,21,'A');S(x,22,'A');S(x,23,'W');S(x,24,'W');} S(4,23,'w');S(7,23,'w');S(5,24,'D');
+  for(let x=9;x<=13;x++){S(x,21,'B');S(x,22,'B');S(x,23,'W');S(x,24,'W');} S(10,23,'w');S(12,23,'w');S(11,24,'L');
+  for(let x=2;x<=14;x++) S(x,25,'='); for(let x=17;x<=26;x++) S(x,25,'=');
+  S(20,22,'T');S(21,22,'T');
+  for(let x=24;x<=26;x++) for(let y=21;y<=23;y++) S(x,y,'M');
+  S(2,24,'S'); S(14,23,'S'); S(17,27,'S'); S(22,23,'S'); S(14,9,'S'); S(17,9,'S'); S(14,18,'S'); S(17,18,'S');
+  [[2,27],[5,27],[9,27],[12,28],[19,27],[23,27],[27,27],[29,28],[29,22],[28,20],[3,20],[11,20]].forEach(([x,y])=>S(x,y,'t'));
+  for(let x=18;x<=29;x++) if(hash(x,21)%4===0&&t[21][x]==='.') S(x,21,',');
+  const m={name:'plant',w:W,h:H,t,outdoor:true,bg:'#8fd46a',npcs:[],
+    lights:[[5,25],[11,25],[15,28],[16,28],...INV],
+    alarmInv:(x,y)=>G.flags.alarmInv===invIndex(x,y),
+    onLoad(){ refreshMarkers(); },
+    onStep(x,y){ const c=tileAt(x,y);
+      if(c==='D') runScript(()=>warp(MAPS.casa(),4,7,'up'));
+      else if(c==='L') runScript(()=>warp(MAPS.lab(),5,8,'up')); },
+    onInteract:plantInteract };
+  return m;
+}
+MAPS.casa=()=>{ const W=10,H=9,t=grid(W,H,'o'); for(let x=0;x<W;x++){t[0][x]='H';t[1][x]='H';t[8][x]='H';} for(let y=0;y<H;y++){t[y][0]='H';t[y][9]='H';}
+  t[8][4]='x';t[8][5]='x'; t[2][1]='k';t[2][2]='k'; t[1][4]='q'; t[1][7]='E';t[1][8]='E'; t[5][8]='z';t[6][8]='z'; t[7][1]='j'; t[2][7]='j';
+  const helena={x:5,y:4,dir:'down',pal:'helena',name:'Engª Helena',talk:talkHelena};
+  return {name:'casa',w:W,h:H,t,bg:'#1a1a1a',npcs:[helena],
+    onStep(x,y){ if(tileAt(x,y)==='x') runScript(()=>warp(MAPS.plant,5,25,'down')); },
+    onInteract:casaInteract}; };
+MAPS.lab=()=>{ const W=12,H=10,t=grid(W,H,'o'); for(let x=0;x<W;x++){t[0][x]='H';t[1][x]='H';t[9][x]='H';} for(let y=0;y<H;y++){t[y][0]='H';t[y][11]='H';}
+  t[9][5]='x';t[9][6]='x'; t[2][1]='c';t[2][3]='v';t[2][5]='m';t[2][7]='i';t[2][9]='n';t[2][10]='n'; t[7][1]='p';t[7][2]='p';t[7][9]='s';t[7][10]='s';
+  const caio={x:6,y:5,dir:'down',pal:'caio',name:'Técnico Caio',talk:talkCaio};
+  return {name:'lab',w:W,h:H,t,bg:'#1a1a1a',npcs:[caio],
+    onLoad(){ world.markers=G.stage==='triage'?[{x:6,y:5}]:[]; },
+    onStep(x,y){ if(tileAt(x,y)==='x') runScript(()=>warp(MAPS.plant,11,25,'down')); },
+    onInteract:labInteract}; };
+MAPS.sunr=()=>{ const W=14,H=10,t=grid(W,H,'o'); for(let x=0;x<W;x++){t[0][x]='H';t[1][x]='H';t[9][x]='H';} for(let y=0;y<H;y++){t[y][0]='H';t[y][13]='H';}
+  t[9][6]='x';t[9][7]='x'; for(let x=7;x<=12;x++) for(let y=2;y<=4;y++) t[y][x]='K'; t[3][2]='Q'; t[3][4]='U';t[3][5]='U'; for(let x=7;x<=11;x++) t[7][x]='J'; t[7][2]='N';t[7][3]='N';
+  const bia={x:5,y:6,dir:'down',pal:'bia',name:'Bia · SunR',talk:talkBia};
+  return {name:'sunr',w:W,h:H,t,bg:'#1a1a1a',npcs:[bia],
+    onLoad(){ sunrMarkers(); },
+    onStep(x,y){ if(tileAt(x,y)==='x') runScript(sunrExit); },
+    onInteract:sunrInteract}; };
+MAPS.road=()=>{ const W=14,H=40,t=grid(W,H,'.');
+  const pts=[[2,1],[11,1],[11,7],[2,7],[2,13],[11,13],[11,19],[2,19],[2,25],[11,25],[11,31],[2,31],[2,37],[11,37]];
+  for(let i=0;i<pts.length-1;i++){ let [x,y]=pts[i]; const [x2,y2]=pts[i+1]; while(x!==x2||y!==y2){ t[y][x]='a'; x+=Math.sign(x2-x); y+=Math.sign(y2-y);} t[y][x]='a'; }
+  [[6,7,'1'],[7,13,'2'],[6,19,'3'],[7,25,'4'],[6,31,'5']].forEach(([x,y,c])=>{ t[y][x]=c; t[y+1][x+(c%2?1:-1)]='V'; });
+  t[1][1]='u'; t[37][12]='Z'; t[37][13]='Z'; t[36][12]='Z'; t[36][13]='Z'; t[38][12]='Z'; t[38][13]='Z';
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(t[y][x]==='.'){ const h=hash(x*5,y*3)%11; if(h<2) t[y][x]='t'; else if(h<4) t[y][x]=','; }
+  return {name:'road',w:W,h:H,t,outdoor:true,bg:'#8fd46a',npcs:[],only:'a12345',
+    onLoad(){ world.markers=[]; },
+    onStep:roadStep, onBump(x,y){ if(tileAt(x,y)==='Z') runScript(roadFinish); },
+    onInteract(x,y,c){ if(c==='V') return say('{r}VALOR EM RISCO!{/} Cada transição entre atores (dono da usina, transportador, recicladora, compradores) é um ponto onde o valor residual pode se perder.'); if(c==='u') return say('Saída da UFV Boituva. Destino: recicladora SunR (Vinhedo/SP).'); if(c==='Z') return roadFinish(); }}; };
+
+async function warp(map,x,y,dir){ SFX.door(); await fadeOut(); loadMap(map,x,y,dir); updateHud(); await fadeIn(); }
+
+function refreshMarkers(){
+  if(!world.map||world.map.name!=='plant') return; const c=CH[G.chapter]; world.markers=[];
+  if(G.stage==='routine'&&G.night&&c.tasks.includes('ronda')) CHECKS.forEach(k=>{ if(!G.tasks.ronda[k.k]) world.markers.push({x:k.x,y:k.y,col:'#1d4fb8'}); });
+  if(G.stage==='goto_site'){ const [x,y]=c.site[0]; world.markers.push({x,y}); }
+  if(G.stage==='triage') world.markers.push({x:11,y:24,col:'#1f6e2a'});
+}
+
+/* =====================================================================
+   CONTEÚDO: dados técnicos, capítulos, eventos
+   ===================================================================== */
+const MOD={maker:'SOLARIS BR (fabricante fictício)',model:'SB-550M-144',pnom:550,voc:49.9,isc:14.00,vmp:41.9,imp:13.13,L:2.279,Wd:1.134,area:2.584,vsys:1500,rate:0.55,age:6,year:2020,kg:28};
+const MAT=[ // composição típica c-Si em massa (Oliveira, 2023, a partir de Weckend et al., 2016)
+  {k:'vidro',n:'Vidro',pct:76,price:0.15,col:'#bfe6ff'},
+  {k:'al',n:'Alumínio (molduras)',pct:8,price:7.00,col:'#c9ced3'},
+  {k:'cu',n:'Cobre (cabos e fitas)',pct:1,price:30.00,col:'#d9773a'},
+  {k:'si',n:'Pó de silício + prata',pct:5.05,price:12.00,col:'#3a3a46'},
+  {k:'pol',n:'Polímeros (EVA/backsheet)',pct:10,price:-0.40,col:'#e8d28a'}];
+const OKV={glass:'ok',back:'ok',jbox:'ok',cable:'ok'};
+const CH={
+ 1:{title:'Tempestade de granizo',string:'2.03',inv:1,site:[[20,4],[21,4],[22,4]],siteTile:'X',tasks:['scada','capina','ronda'],capN:4,
+    badge:{n:'Insígnia Tempestade',c:'#2f9bd6',s:'⚡'},
+    damaged:{n:3,vis:{glass:'broken',back:'ok',jbox:'ok',cable:'ok'},desc:'Vidro estilhaçado por granizo (impactos em vários pontos).'},
+    lot:[
+      {id:'2.03-07',vis:OKV,R:[140,120],P:536,el:{crack:false,disc:1}},
+      {id:'2.03-12',vis:{...OKV,jbox:'rep'},visTxt:{jbox:'Tampa da caixa de junção arrancada pelo vento; diodos expostos, sem queima.'},
+        rep:{q:'Caixa de junção com a tampa arrancada. Qual o reparo adequado?',o:['Substituir a caixa de junção por uma nova compatível (com diodos)','Fechar com fita isolante comum','Colar a tampa com silicone de vidraceiro'],a:0},
+        R:[95,85],P:519,el:{crack:false,disc:3}},
+      {id:'2.03-15',vis:OKV,R:[11.2,9.8],P:530,el:{crack:false,disc:2},why:'Umidade infiltrou pela borda do laminado durante a tempestade e reduziu o isolamento — defeito invisível a olho nu.'},
+      {id:'2.03-21',vis:OKV,R:[70,60],P:528,el:{crack:true,disc:2},why:'O granizo provocou microfissuras nas células sem quebrar o vidro — só a EL revela.'}],
+    rest:{a:11,b:5,r:2}},
+ 2:{title:'Ponto quente (superaquecimento)',string:'3.11',inv:2,site:[[6,15]],siteTile:'h',tasks:['scada'],capN:0,
+    badge:{n:'Insígnia Ponto Quente',c:'#f07a3c',s:'☀'},
+    damaged:{n:1,vis:{glass:'ok',back:'sev',jbox:'ok',cable:'ok'},desc:'Backsheet queimado e amarelado atrás de uma célula escurecida (ponto quente).'},
+    lot:[
+      {id:'3.11-04',vis:{...OKV,jbox:'rep'},visTxt:{jbox:'Caixa de junção com sinais de aquecimento: plástico amarelado; diodo de bypass suspeito.'},
+        rep:{q:'Caixa de junção aquecida, diodo de bypass suspeito. O que fazer?',o:['Substituir a caixa de junção e os diodos de bypass por equivalentes','Ignorar: diodo não influencia a segurança','Cobrir com fita aluminizada para refletir o calor'],a:0},
+        R:[80,70],P:534,el:{crack:false,disc:0}},
+      {id:'3.11-09',vis:{...OKV,back:'rep'},visTxt:{back:'Trincas superficiais no backsheet, sem queima e sem exposição das células.'},
+        rep:{q:'Backsheet com trincas superficiais. Qual reparo a literatura indica?',o:['Limpar e aplicar selante de silicone monocomponente sobre o backsheet','Lixar o backsheet até sumir a trinca','Pintar com tinta spray'],a:0},
+        R:[52,48],P:505,el:{crack:false,disc:10}},
+      {id:'3.11-13',vis:OKV,R:[160,150],P:470,el:{crack:false,disc:4},why:'O calor acelerou a degradação: a potência ficou abaixo do mínimo da Classe B.'},
+      {id:'3.11-18',vis:OKV,R:[120,110],P:530,el:{crack:false,disc:42},why:'Mais da metade das células apresenta manchas escuras localizadas na EL.'}],
+    rest:{a:12,b:6,r:2}},
+ 3:{title:'Pedras na roçagem',string:'4.17',inv:3,site:[[24,17],[25,17]],siteTile:'X',tasks:['scada','capina'],capN:5,
+    badge:{n:'Insígnia Roçada Segura',c:'#32A041',s:'✂'},
+    damaged:{n:2,vis:{glass:'broken',back:'ok',jbox:'ok',cable:'ok'},desc:'Vidro trincado em teia a partir do ponto de impacto de uma pedra.'},
+    lot:[
+      {id:'4.17-03',vis:{...OKV,cable:'rep'},visTxt:{cable:'Isolamento do cabo cortado pela roçadeira; condutor quase exposto.'},
+        rep:{q:'Cabo com isolamento cortado. Qual o reparo adequado?',o:['Substituir os cabos, incluindo os conectores','Emendar com fita isolante','Deixar assim, o cobre ainda não está exposto'],a:0},
+        R:[100,95],P:538,el:{crack:false,disc:0}},
+      {id:'4.17-08',vis:OKV,R:[140,130],P:535,el:{crack:true,disc:1},why:'O impacto trincou uma célula sem quebrar o vidro: fissura visível só na EL.'},
+      {id:'4.17-11',vis:OKV,R:[110,100],P:522,el:{crack:false,disc:2}},
+      {id:'4.17-19',vis:OKV,R:[19,18],P:533,el:{crack:false,disc:0}}],
+    rest:{a:13,b:4,r:2}},
+ 4:{title:'Furto na usina',string:'3.01',inv:2,site:[[6,11],[7,11]],siteTile:'X',tasks:['scada','ronda'],capN:0,
+    badge:{n:'Insígnia Vigília',c:'#5a3a8a',s:'★'},
+    damaged:{n:2,vis:{glass:'broken',back:'ok',jbox:'ok',cable:'rep'},desc:'Abandonados pelos ladrões: moldura entortada, vidro trincado e cabos cortados.'},
+    lot:[
+      {id:'3.01-02',vis:{...OKV,cable:'rep'},visTxt:{cable:'Conectores arrancados na fuga; cabos com pontas desencapadas.'},
+        rep:{q:'Conectores arrancados. Qual o reparo adequado?',o:['Instalar novos conectores compatíveis (mesmo tipo/modelo do par)','Ligar os fios torcidos, sem conector','Usar qualquer conector de outra marca'],a:0},
+        R:[90,88],P:531,el:{crack:false,disc:1}},
+      {id:'3.01-10',vis:OKV,age:null,label:'Etiqueta arrancada. É um módulo de reposição de garantia: ninguém sabe em que ano entrou na usina.',R:[70,60],P:495,el:{crack:false,disc:4}},
+      {id:'3.01-14',vis:OKV,R:[8,7],P:525,el:{crack:false,disc:1},why:'Os cabos foram puxados com força e o isolamento interno foi comprometido.'},
+      {id:'3.01-22',vis:OKV,R:[150,140],P:540,el:{crack:false,disc:0}}],
+    rest:{a:8,b:4,r:1}}
+};
+
+/* ---------------- objetivo (HUD) ---------------- */
+function objective(){
+  if(scene!=='world') return '';
+  const c=CH[G.chapter]; const s=G.stage; const head=`<b>DIA ${G.chapter}</b> · ${c.title}<br>`;
+  if(s==='brief') return head+'▶ Fale com a Engª Helena';
+  if(s==='routine'){ const L=[]; const ck=v=>v?'☑':'☐';
+    if(c.tasks.includes('scada')) L.push(ck(G.tasks.scada)+' Supervisório (PC na Casa de Comando)');
+    if(c.tasks.includes('capina')) L.push(ck(G.tasks.capina>=c.capN)+` Capinar o mato ${Math.min(G.tasks.capina,c.capN)}/${c.capN}`);
+    if(c.tasks.includes('ronda')){ const n=Object.keys(G.tasks.ronda).length; L.push(ck(n>=6)+` Ronda noturna ${n}/6`+(!G.night&&dayDone()?' → descanse na cama':'')); }
+    if(G.chapter===1&&roundDone()) L.push('▶ Volte e durma na Casa de Comando');
+    return head+L.join('<br>'); }
+  if(s==='goto_site') return head+`<b>!</b> Vá até a String ${c.string} (marcador vermelho) e aperte A`;
+  if(s==='road') return '<b>ESTRADA DO VALOR</b> · dirija até a SunR passando pelos 5 postos';
+  if(s==='sunr') return '<b>SunR</b> · '+['Recebimento (balança)','Desmontagem (bancada)','Separação mecânica (contêiner)','Big bags (subprodutos)','Vendas (escritório)','Saída (tapete vermelho)'][G.sunr];
+  if(s==='triage') return head+'▶ Galpão de Triagem: fale com o técnico Caio';
+  return head;
+}
+function dayDone(){ const c=CH[G.chapter]; return (!c.tasks.includes('scada')||G.tasks.scada)&&(!c.tasks.includes('capina')||G.tasks.capina>=c.capN); }
+function roundDone(){ return Object.keys(G.tasks.ronda).length>=6; }
+
+/* ---------------- início de capítulo ---------------- */
+async function startChapter(n){
+  scene='black'; hideTitle(); G.chapter=n; G.stage='brief'; G.night=false; G.rain=false; G.sunr=0;
+  G.tasks={scada:false,capina:0,ronda:{}}; G.flags={}; G.chStats={r:0,sva:0,svb:0,man:0,nq:0,kg:0,money:0,pts:0};
+  MAPS.plant=buildPlant(); if(n===2) CH[2].site.forEach(([x,y])=>MAPS.plant.t[y][x]='h');
+  $('#fade').style.opacity=1; scene='world'; loadMap(MAPS.casa(),4,6,'up'); updateHud();
+  const sp=el('div','toast g',`DIA ${n} · ${CH[n].title.toUpperCase()}`); sp.style.top='calc(var(--u)*60)'; sp.style.fontSize='calc(var(--u)*6.5)'; UI.appendChild(sp);
+  await sleep(900); await fadeIn(); await sleep(700); sp.remove();
+  runScript(brief);
+}
+async function brief(){
+  const N={name:'Engª Helena'};
+  world.npcs[0].dir='down';
+  if(G.chapter===1){
+    await say('Olá! Eu sou a {g}Engª Helena{/}, coordenadora de O&M (operação e manutenção) da {g}UFV Boituva{/}.',N);
+    await say('Esta é uma usina de {b}minigeração{/} instalada no solo, com {b}1 MW{/} de potência em corrente alternada.',N);
+    await say('São {b}2.000 módulos de 550 W{/} (1,1 MWp) ligados a {b}4 inversores de 250 kW{/}. Cada inversor recebe 20 strings de 25 módulos em série.',N);
+    await say('Sua missão como {g}Guardiã(o) Solar{/}: manter a usina gerando e dar o destino {g}mais circular{/} a cada módulo que sair de operação: {g}segunda vida{/} sempre que possível, {r}reciclagem{/} quando não houver outro jeito.',N);
+    await say('Rotinas de hoje: 1) acompanhar o {b}supervisório{/} no computador da mesa; 2) {b}capinar{/} o mato entre as fileiras; 3) fazer a {b}ronda noturna{/}.',N);
+    await say('Controles: direcional anda · {r}A{/} interage e confirma · {r}B{/} volta (segure para correr) · {r}START{/} abre o menu · {r}SELECT{/} mostra ou oculta o objetivo.',N);
+  } else if(G.chapter===2){
+    await say('Dia 2. Céu limpo e muito calor! Os módulos passam dos 60 °C. Lembre: quanto mais quente a célula, menor a potência (coeficiente de temperatura).',N);
+    await say('Comece pelo {b}supervisório{/}. Se algo fugir do padrão, investigue em campo.',N);
+  } else if(G.chapter===3){
+    await say('Dia 3. Com as chuvas, o mato cresceu! Ele {r}sombreia{/} as bordas dos módulos e é risco de incêndio. Hoje tem {b}capina com roçadeira{/}.',N);
+    await say('Uma equipe terceirizada vai ajudar no Subcampo 4. Antes, confira o {b}supervisório{/}.',N);
+  } else {
+    await say('Dia 4. Atenção: houve {r}furtos de módulos e cabos{/} em usinas da região.',N);
+    await say('Confira o {b}supervisório{/} e, à noite, faça uma {b}ronda reforçada{/}: inversores, transformador e portão.',N);
+  }
+  G.stage='routine'; updateHud();
+}
+
+/* ---------------- Casa de Comando ---------------- */
+async function talkHelena(){
+  const N={name:'Engª Helena'}; const c=CH[G.chapter];
+  if(G.stage==='brief') return brief();
+  if(G.stage==='routine'){
+    if(dayDone()&&c.tasks.includes('ronda')&&!G.night){ const i=await ask('Tarefas do dia concluídas. Quer descansar até a noite para a ronda?',['Sim, descansar','Ainda não'],N); if(i===0) return restNight(); return; }
+    if(G.chapter===1&&roundDone()){ const i=await ask('Ronda feita! Vamos dormir? Amanhã cedo começa o expediente.',['Dormir','Ainda não'],N); if(i===0) return stormNight(); return; }
+    return say('Veja seu objetivo no topo da tela (SELECT mostra/oculta). O supervisório fica no computador à esquerda.',N);
+  }
+  if(G.stage==='goto_site') return say(`Vá até a String ${c.string}. O marcador vermelho indica o local. Use EPI!`,N);
+  if(G.stage==='triage') return say('Os demais módulos da string estão no {g}Galpão de Triagem{/}, ao lado. Fale com o técnico Caio.',N);
+  return say('Bom trabalho, Guardiã(o)!',N);
+}
+async function casaInteract(x,y,c){
+  if(c==='k') return scadaTask();
+  if(c==='q') return panel(boardHTML(),{title:'Quadro de avisos'});
+  if(c==='E') return manualMenu();
+  if(c==='z'){ const C=CH[G.chapter];
+    if(G.stage!=='routine') return say('Agora não é hora de descansar!');
+    if(G.chapter===1&&roundDone()){ const i=await ask('Dormir até amanhã?',['Dormir','Não']); if(i===0) return stormNight(); return; }
+    if(C.tasks.includes('ronda')&&!G.night){ if(!dayDone()) return say('Ainda há tarefas do dia: veja o objetivo no topo.'); const i=await ask('Descansar até a noite?',['Sim','Não']); if(i===0) return restNight(); return; }
+    return say('Uma cama simples para os plantões noturnos.'); }
+  if(c==='j') return say('Uma planta. Alguém rega ela todo dia.');
+}
+async function restNight(){ await fadeOut(); G.night=true; await sleep(400); updateHud(); await fadeIn(); await say('20h00. A usina está escura. Pegue a lanterna: hora da {b}ronda noturna{/}. Os pontos de verificação estão marcados em {b}azul{/}.'); }
+
+/* SCADA */
+async function scadaTask(){
+  const c=CH[G.chapter];
+  if(G.night&&G.stage==='routine') return panel(scadaHTML('night'),{title:'SUPERVISÓRIO · UFV Boituva',tag:'20:00'});
+  if(G.stage==='goto_site'&&G.chapter===1) return panel(scadaHTML('storm'),{title:'SUPERVISÓRIO · UFV Boituva',tag:'09:30',red:true});
+  if(G.stage!=='routine'||G.tasks.scada) { await panel(scadaHTML('normal'),{title:'SUPERVISÓRIO · UFV Boituva',tag:'12:00'}); return; }
+  if(G.chapter===2){ return hotScada(); }
+  await panel(scadaHTML('normal'),{title:'SUPERVISÓRIO · UFV Boituva',tag:'12:00'});
+  if(G.chapter===1) await quiz('A irradiância está em 940 W/m². Os 4 inversores somam cerca de 938 kW. A usina está operando normalmente?',['Sim: perto da potência esperada e sem alarmes','Não: deveria gerar 2.000 kW','Não: à noite gera mais'],0,'Com ~940 W/m² e módulos quentes, ~0,94 MW em CA é coerente para uma usina de 1 MW (1,1 MWp). Sem alarmes ativos.');
+  else await say('Tudo normal: inversores sem alarmes e correntes de string equilibradas.');
+  G.tasks.scada=true; addPts(5,'supervisório'); updateHud();
+}
+function scadaHTML(kind){
+  const D={normal:{G:940,T:52,inv:[236,233,238,231],st:['OK','OK','OK','OK'],e:'3.910',str:null},
+    night:{G:0,T:19,inv:[0,0,0,0],st:['STANDBY','STANDBY','STANDBY','STANDBY'],e:'7.640',str:null},
+    storm:{G:610,T:31,inv:[152,0,149,150],st:['OK','ALARME','OK','OK'],e:'690',str:{inv:1,bad:2,val:'0,0 A',alarm:'Resistência de isolamento do arranjo abaixo do limite — inversor não conecta à rede'}},
+    hot:{G:1010,T:64,inv:[241,239,228,240],st:['OK','OK','AVISO','OK'],e:'4.380',str:{inv:2,bad:10,val:'10,1 A',alarm:'Desvio de corrente na string 3.11 (−20% em relação à média)'}}}[kind];
+  const tot=D.inv.reduce((a,b)=>a+b,0);
+  let h=`<div class="chips"><span class="chip">G = <b>${D.G} W/m²</b></span><span class="chip">T módulo = <b>${D.T} °C</b></span><span class="chip">Total CA = <b>${tot} kW</b></span><span class="chip">Energia hoje = <b>${D.e} kWh</b></span></div>`;
+  h+='<table><tr><th>Inversor</th><th style="width:42%">Potência (máx. 250 kW)</th><th>kW</th><th>Status</th></tr>';
+  D.inv.forEach((p,i)=>{ const st=D.st[i]; const cl=st==='OK'?'ok':st==='STANDBY'?'':'bad';
+    h+=`<tr><td>INV-${i+1}</td><td><div class="bar"><i style="width:${p/250*100}%;background:${cl==='bad'?'#C8191E':'#32A041'}"></i></div></td><td>${p}</td><td><span class="chip ${cl}">${st}</span></td></tr>`; });
+  h+='</table>';
+  if(D.str){ const s=D.str; h+=`<div class="warn"><b>⚠ ALARME INV-${s.inv+1}:</b> ${s.alarm}</div><h4>Correntes de string · INV-${s.inv+1}</h4><div style="display:flex;gap:2%;align-items:flex-end;height:calc(var(--u)*22)">`;
+    for(let i=1;i<=20;i++){ const bad=i===s.bad; const hgt=bad?(kind==='storm'?3:80):96-(i*7%5); h+=`<div title="${i}" style="flex:1;height:${hgt}%;background:${bad?'#C8191E':'#32A041'}"></div>`; }
+    h+=`</div><p class="ref">String ${s.inv+1}.${String(s.bad).padStart(2,'0')} = ${s.val}. Demais strings: ${kind==='storm'?'desconectadas para segurança':'≈ 12,6 A'}.</p>`; }
+  const pts=[]; for(let i=0;i<=24;i++){ const x=i/24*280+10; const v=Math.max(0,Math.sin((i-6)/12*Math.PI)); pts.push(`${x.toFixed(1)},${(110-v*95).toFixed(1)}`); }
+  const now=kind==='night'?20:kind==='storm'?9.5:12; const nx=now/24*280+10;
+  h+=`<h4>Curva de geração típica (dia)</h4><svg viewBox="0 0 300 125"><rect width="300" height="125" fill="#0c2a18"/><polyline points="${pts.join(' ')}" fill="none" stroke="#5bff8a" stroke-width="2"/><line x1="${nx}" x2="${nx}" y1="8" y2="112" stroke="#f2c200" stroke-dasharray="3 3"/><text x="${nx+3}" y="18" fill="#f2c200" font-size="10" font-family="monospace">agora</text><text x="10" y="122" fill="#9fd" font-size="9" font-family="monospace">0h</text><text x="140" y="122" fill="#9fd" font-size="9" font-family="monospace">12h</text><text x="275" y="122" fill="#9fd" font-size="9" font-family="monospace">24h</text></svg>`;
+  h+='<p class="ref">Software de monitoramento na casa de comando e controle (Mapa da usina — SouCircular). Valores do jogo, ilustrativos.</p>';
+  return h;
+}
+async function hotScada(){
+  SFX.alarm(); G.flags.alarmInv=2;
+  await panel(scadaHTML('hot'),{title:'SUPERVISÓRIO · UFV Boituva',tag:'12:30',red:true});
+  await quiz('A string 3.11 gera 20% menos e a termografia de drone mostrou uma célula a 98 °C (as vizinhas estão a 63 °C). O que isso indica?',
+    ['Ponto quente: célula danificada, sombreada ou suja operando em polarização reversa e dissipando energia','Dia ensolarado: é normal uma célula ficar 35 °C mais quente','Defeito do supervisório; basta reiniciar o computador'],0,
+    'Um ponto quente (hot spot) acontece quando uma célula deixa de gerar e passa a dissipar a energia das outras. Pode queimar o backsheet e até causar incêndio.');
+  G.tasks.scada=true; G.stage='goto_site'; refreshMarkers(); updateHud();
+  await say('Vá até a {r}String 3.11{/} (Subcampo 3). O marcador vermelho mostra o módulo quente.',{name:'Engª Helena'});
+}
+function boardHTML(){
+  return `<h4>UFV Boituva · Minigeração de solo</h4><table><tr><td>Potência CA</td><td>1 MW (4 × inversores de 250 kW)</td></tr><tr><td>Potência CC</td><td>2.000 módulos × 550 W = 1,1 MWp</td></tr><tr><td>Strings</td><td>20 por inversor · 25 módulos em série</td></tr><tr><td>Instalação</td><td>${MOD.year} (módulos com ${MOD.age} anos)</td></tr></table>
+  <h4>Rotinas de O&M</h4><ul><li>Supervisório: comparar geração × irradiância, alarmes, correntes de string.</li><li>Capina: mato sombreia módulos e é risco de incêndio. Usar tela de proteção contra pedras.</li><li>Ronda noturna: inversores, transformador, cerca e portão.</li></ul>
+  <h4>Destinos possíveis de um módulo</h4><p><span class="chip ok">SV</span> Apto para segunda vida (Classe A ou B) · <span class="chip">Manutenção</span> reparo e novos testes · <span class="chip bad">R</span> Reciclagem</p>
+  <p class="ref">Hierarquia circular: manutenção → reuso → reciclagem (última opção). Pivatto (2026).</p>`;
+}
+
+/* ---------------- interações na usina ---------------- */
+async function plantInteract(x,y,c){
+  const C=CH[G.chapter];
+  if(G.stage==='goto_site'&&C.site.some(([a,b])=>a===x&&b===y)) return runEvent();
+  if(G.stage==='goto_site'&&G.chapter===4&&(c==='e'||c==='O')) return runEvent();
+  if(G.night&&G.stage==='routine'&&C.tasks.includes('ronda')){
+    const ck=CHECKS.find(k=>(k.x===x&&k.y===y)||(k.k==='trafo'&&x===21&&y===22)||(k.k==='gate'&&x===16&&y===29));
+    if(ck) return rondaCheck(ck);
+  }
+  if(c===',') return capinar(x,y);
+  if(c==='I'){ const i=invIndex(x,y); return say(`INV-${i+1} · inversor de 250 kW com MPPTs. Converte a corrente contínua (CC) das 20 strings em corrente alternada (CA).`); }
+  if(c==='T') return say('Transformador: eleva a tensão da saída dos inversores para a rede da distribuidora. Perigo: alta tensão!');
+  if(c==='M') return say('Cabine de medição: aqui a energia é medida antes do ramal de saída para a rede da distribuidora.');
+  if(c==='G') return G.night?say('Portão trancado. Câmera funcionando.'):say('Portão principal da usina.');
+  if(c==='P') return say(`Mesa de módulos de 550 W. ${G.night?'À noite eles não geram.':'Gerando normalmente.'}`);
+  if(c==='X') return say('Módulo com o vidro quebrado.');
+  if(c==='e') return say('Estrutura vazia: os módulos foram levados.');
+  if(c==='h') return say('Módulo com ponto quente. Cheiro de plástico queimado...');
+  if(c==='t') return say('Uma árvore. Fica longe das fileiras para não sombrear os módulos.');
+  if(c==='S') return say(signText(x,y));
+  if(c==='F'||c==='O') return say(c==='O'?'A cerca foi cortada aqui!':'Cerca de proteção do perímetro.');
+  if(c==='W'||c==='w'||c==='A'||c==='B') return say(x<9?'Casa de Comando e Controle.':'Galpão de Triagem de módulos.');
+}
+function signText(x,y){
+  if(x===2&&y===24) return 'CASA DE COMANDO E CONTROLE — supervisório e plantão.';
+  if(x===14&&y===23) return 'GALPÃO DE TRIAGEM — avaliação de módulos para segunda vida.';
+  if(x===17&&y===27) return 'UFV BOITUVA · 1 MW · Minigeração distribuída de solo. IFSP Câmpus Boituva — projeto educativo.';
+  if(x===22&&y===23) return 'PERIGO: ALTA TENSÃO. Acesso restrito a pessoas autorizadas.';
+  if(y===9) return x<15?'SUBCAMPO 1 → INV-1 (strings 1.01 a 1.20)':'SUBCAMPO 2 → INV-2 (strings 2.01 a 2.20)';
+  if(y===18) return x<15?'SUBCAMPO 3 → INV-3 (strings 3.01 a 3.20)':'SUBCAMPO 4 → INV-4 (strings 4.01 a 4.20)';
+  return 'Placa.';
+}
+async function capinar(x,y){
+  const C=CH[G.chapter];
+  if(G.night) return say('Está escuro. Deixe a capina para o dia.');
+  if(!G.flags.capTip){
+    G.flags.capTip=true;
+    if(G.chapter===3){
+      await quiz('Antes de roçar perto dos módulos, qual é a prática correta?',['Retirar pedras, usar tela/anteparo de proteção e direcionar o fio para longe dos módulos','Roçar rápido, na rotação máxima, para terminar logo','Molhar o mato para a roçadeira cortar melhor'],0,'Pedras lançadas pela roçadeira são uma causa comum de vidro quebrado em usinas de solo. EPI, tela de proteção e inspeção prévia do terreno evitam o dano.');
+    } else await say('Dica de segurança: use EPI (óculos, protetor auricular, perneira) e cuidado com pedras perto dos módulos. Aperte {r}A{/} de frente para o mato para capinar.');
+  }
+  SFX.cut(); setTile(x,y,'.');
+  for(let i=0;i<10;i++) world.parts.push({x:x*16+8,y:y*16+8,vx:(Math.random()-.5)*60,vy:-30-Math.random()*40,g:120,life:.6,col:i%2?'#3f9a3c':'#2c6e2a',s:2});
+  if(G.stage==='routine'&&C.tasks.includes('capina')&&G.tasks.capina<C.capN){
+    G.tasks.capina++; updateHud();
+    if(G.chapter===3&&G.tasks.capina===3) return stoneEvent();
+    if(G.tasks.capina>=C.capN){ addPts(5,'capina'); toast('Capina concluída!','g'); }
+  }
+}
+async function rondaCheck(ck){
+  if(G.tasks.ronda[ck.k]) return say(`${ck.n}: já verificado.`);
+  G.tasks.ronda[ck.k]=true; SFX.sel(); refreshMarkers(); updateHud();
+  if(G.chapter===4&&ck.k==='inv3') return theftEvent();
+  const T={inv1:'INV-1: porta trancada, sem ruído anormal, LED em standby. ✔',inv2:'INV-2: sem cheiro de queimado, ventilação livre. ✔',inv3:'INV-3: cabos CC presos, sem sinais de violação. ✔',inv4:'INV-4: tudo em ordem. ✔',trafo:'Transformador: sem vazamento de óleo, placas de advertência no lugar. ✔',gate:'Portão: cadeado fechado, câmera e iluminação funcionando. ✔'};
+  await say(T[ck.k]);
+  if(roundDone()){ addPts(5,'ronda'); await say(G.chapter===1?'Ronda concluída! Volte à Casa de Comando para dormir.':'Ronda concluída!'); }
+}
+
+/* ---------------- eventos ---------------- */
+async function stormNight(){
+  await fadeOut(); loadMap(MAPS.plant,16,8,'up'); G.rain=true; G.night=true; await fadeIn();
+  SFX.thunder(); world.flash=.3; await sleep(500);
+  await say('03h17. Uma {r}tempestade com granizo{/} e ventos fortes atinge a região...');
+  world.flash=.3; SFX.thunder();
+  CH[1].site.forEach(([x,y])=>setTile(x,y,'X')); await sleep(600);
+  await say('{r}CRAC!{/} Pedras de gelo do tamanho de bolinhas de gude batem nos módulos do Subcampo 2.');
+  await fadeOut(); G.rain=false; G.night=false; G.flags.alarmInv=1; loadMap(MAPS.casa(),5,6,'up'); updateHud(); await fadeIn();
+  const N={name:'Engª Helena'}; world.npcs[0].dir='down';
+  await say('Bom dia! O supervisório amanheceu com {r}alarme{/}. Veja comigo.',N);
+  SFX.alarm(); await panel(scadaHTML('storm'),{title:'SUPERVISÓRIO · UFV Boituva',tag:'09:30',red:true});
+  await quiz('Qual inversor está com problema e por quê?',['INV-2: falha de isolamento no arranjo — ele nem conecta à rede','INV-1: gera menos que os outros','Nenhum: é só o céu nublado'],0,'O inversor mede a resistência de isolamento do arranjo antes de conectar. Vidro quebrado deixa a umidade entrar e o isolamento cai. A equipe isolou a {b}String 2.03{/} e o INV-2 voltou a operar sem ela.',N);
+  G.stage='goto_site'; updateHud();
+  await say('Vá até a {r}String 2.03{/}, no Subcampo 2 (lado direito, 2ª fileira). Use EPI!',N);
+}
+async function stoneEvent(){
+  SFX.bump(); world.flash=.15; await sleep(150); SFX.bad();
+  CH[3].site.forEach(([x,y])=>setTile(x,y,'X'));
+  world.npcs=[{x:25,y:18,dir:'up',pal:'terc',name:'Terceirizado',talk:async()=>say('Foi mal... a tela de proteção estava no caminhão. Não vai acontecer de novo!',{name:'Terceirizado'})}];
+  MAPS.plant.npcs=world.npcs;
+  await say('{r}TEC! TEC!{/} Um estalo vem do Subcampo 4!');
+  await say('A roçadeira da equipe terceirizada, {r}sem tela de proteção{/}, lançou pedras contra a {r}String 4.17{/}.',{name:'Rádio · Helena'});
+  G.stage='goto_site'; refreshMarkers(); updateHud();
+}
+async function theftEvent(){
+  SFX.alarm(); world.flash=.1;
+  [[0,11],[0,12]].forEach(([x,y])=>setTile(x,y,'O'));
+  for(let x=2;x<=5;x++) setTile(x,11,'e');
+  CH[4].site.forEach(([x,y])=>setTile(x,y,'X'));
+  await say('INV-3 verificado... Ei! Barulho de metal e uma lanterna correndo a oeste!');
+  await say('O alarme da String 3.01 disparou: {r}circuito aberto{/}. Alguém cortou os cabos!',{name:'Rádio · Helena'});
+  G.stage='goto_site'; refreshMarkers(); updateHud();
+}
+
+async function runEvent(){
+  const C=CH[G.chapter]; world.markers=[]; const N={name:'Engª Helena'};
+  if(G.chapter===1){
+    await say('Três módulos da String 2.03 estão com o {r}vidro estilhaçado{/}. Os outros 22 parecem inteiros.');
+    await quiz('Antes de tocar nos módulos danificados, qual é o primeiro passo?',['Abrir a string (seccionadora/inversor) e usar EPI: luvas isolantes, óculos e calçado de segurança','Puxar os conectores com a string em carga','Lavar o vidro quebrado com água'],0,'Mesmo com vidro quebrado, o módulo continua gerando tensão sob luz. Desconectar sob carga pode formar arco elétrico. Isolar o circuito e usar EPI vem primeiro.');
+  } else if(G.chapter===2){
+    await say('O módulo quente da String 3.11 tem uma célula {r}escurecida{/} e o backsheet {r}queimado{/} atrás dela. A string foi aberta para segurança.');
+    await quiz('Quais fatores podem causar pontos quentes?',['Sombreamento parcial, sujeira, célula trincada e diodo de bypass com falha','Apenas excesso de sol','Somente a cor da moldura'],0,'Esses fatores fazem uma célula gerar menos que as vizinhas e entrar em polarização reversa, aquecendo. Por isso capina, limpeza e inspeção termográfica fazem parte da O&M.');
+  } else if(G.chapter===3){
+    await say('Dois módulos da String 4.17 estão com o vidro trincado a partir do ponto de impacto.');
+    await say('Lição: tela de proteção, retirada de pedras e distância segura dos módulos evitam esse tipo de dano.');
+  } else {
+    await say('A cerca foi cortada. {r}Seis módulos foram levados{/} e dois ficaram no chão, com a moldura entortada e o vidro trincado. Os cabos da String 3.01 foram cortados.');
+    await quiz('O que fazer primeiro?',['Acionar a polícia (190), registrar boletim de ocorrência, preservar o local e as imagens das câmeras','Recolher tudo rápido antes da polícia chegar','Perseguir os suspeitos'],0,'Segurança em primeiro lugar. O B.O. e as imagens são necessários para a investigação e para o seguro. Depois, a O&M recompõe a cerca e a string.');
+    G.stats.stolen+=6;
+    await fadeOut(); G.night=false; world.npcs=[{x:1,y:13,dir:'right',pal:'pm',name:'Polícia',talk:async()=>say('Ocorrência registrada. Obrigado por preservar o local.',{name:'Polícia'})}]; MAPS.plant.npcs=world.npcs; await sleep(300); await fadeIn();
+    await say('Amanheceu. A ocorrência foi registrada e a cerca, provisoriamente reparada.');
+  }
+  // AÇÃO 1
+  await say('{g}AÇÃO 1 — INSPEÇÃO VISUAL{/} dos módulos danificados. Olhe o módulo inteiro, frente e verso.');
+  const dmg={id:`${C.string}-danificado`,vis:C.damaged.vis,visTxt:{glass:C.damaged.desc,back:C.damaged.vis.back==='sev'?C.damaged.desc:undefined,cable:C.damaged.vis.cable==='rep'?'Cabos cortados.':undefined},broken:C.damaged.vis.glass==='broken',burn:C.damaged.vis.back==='sev',bent:G.chapter===4};
+  await panel(visualHTML(dmg),{title:'Inspeção visual · '+dmg.id,onOpen:(p,pb)=>paintVisual(pb,dmg)});
+  await quiz('Qual a decisão para este módulo, segundo o fluxograma?',['Segue para os testes elétricos','Manutenção (dano reparável)','Reciclagem (R): vidro quebrado ou dano severo'],2,
+    'No fluxograma de apoio à decisão (Pivatto, 2026), vidro quebrado ou dano severo encaminha o módulo direto para a {r}reciclagem{/}: não vale gastar ensaios caros nele.');
+  G.stats.r+=C.damaged.n; G.chStats.r+=C.damaged.n;
+  await say(`${C.damaged.n} módulo(s) separados no {r}pallet R{/} (reciclagem), com registro em ficha e fotos.`);
+  await recycleDecision();
+}
+async function recycleDecision(){
+  const C=CH[G.chapter]; const n=C.damaged.n;
+  const opts=['Entrar no CICLO DE RECICLAGEM (estrada até a SunR)']; if(G.recycleDone) opts.push('Envio rápido (resumo do ciclo)'); opts.push('Pular o ciclo');
+  const i=await ask('Encaminhar os módulos danificados para a reciclagem?',opts);
+  const pick=opts[i];
+  if(pick.startsWith('Entrar')) return startRoad(n);
+  if(pick.startsWith('Envio')){ await quickRecycle(n); return afterRecycle(); }
+  SFX.bad(); addPts(-15,'ciclo pulado');
+  await panel(`<div class="warn"><b>Consequência:</b> os módulos quebrados ficaram empilhados no pátio, sem destino.</div><ul><li>Vidro quebrado + chuva: risco de lixiviação de metais (chumbo das soldas) e de cortes na equipe.</li><li>A Política Nacional de Resíduos Sólidos (Lei 12.305/2010) estabelece a <b>responsabilidade compartilhada</b> e a <b>logística reversa</b>: o resíduo precisa de destinação ambientalmente adequada.</li><li>Material parado perde valor: o alumínio, o cobre e a prata não voltam à cadeia produtiva.</li></ul><p class="ref">Oliveira (2023); Pivatto (2026).</p>`,{title:'Ciclo de reciclagem pulado',red:true});
+  return afterRecycle();
+}
+async function afterRecycle(){
+  const C=CH[G.chapter];
+  G.stage='triage'; updateHud(); refreshMarkers();
+  await say(`{g}AÇÃO 2{/} — Os outros módulos da String ${C.string} foram retirados para a string ser recomposta. Leve-os ao {g}Galpão de Triagem{/}: o técnico Caio vai aplicar o fluxograma de segunda vida.`,{name:'Engª Helena'});
+}
+
+/* =====================================================================
+   CICLO DE AVALIAÇÃO PARA SEGUNDA VIDA (fluxograma Pivatto, 2026/2025)
+   ===================================================================== */
+const STEPS=[
+  {id:'cd',n:'Coleta de dados',s:'CD'},{id:'limp',n:'Limpeza',s:'LIMP'},{id:'vis',n:'Inspeção visual',s:'VIS'},
+  {id:'iso',n:'Resistência de isolamento',s:'ISO'},{id:'iv',n:'Curva I-V',s:'I-V'},{id:'el',n:'Eletroluminescência',s:'EL'}];
+const SKIPPTS={cd:-5,limp:-3,vis:-10,iso:-10,iv:-10,el:-3};
+const PARTN={glass:'Vidro',back:'Backsheet (folha traseira)',jbox:'Caixa de junção',cable:'Cabos e conectores'};
+const DEFTXT={glass:{ok:'Íntegro, sem trincas.',broken:'QUEBRADO.'},back:{ok:'Sem trincas, bolhas ou queimas.',rep:'Trincas superficiais (reparável).',sev:'Queimado — dano severo.'},
+  jbox:{ok:'Tampa fechada, sem aquecimento.',rep:'Danificada (reparável).',sev:'Derretida — dano severo.'},cable:{ok:'Isolamento e conectores íntegros.',rep:'Danificados (reparável).'}};
+function visOutcome(v){ if(v.glass==='broken'||Object.values(v).includes('sev')) return 'R'; if(Object.values(v).includes('rep')) return 'M'; return 'OK'; }
+
+/* ----- desenho do módulo ----- */
+function drawModuleFront(c,x,y,w,h,o={}){
+  c.fillStyle='#8a949c'; c.fillRect(x,y,w,h); c.fillStyle='#dfe5ea'; c.fillRect(x+1,y+1,w-2,h-2);
+  const cols=6, rows=10, ix=x+3, iy=y+3, iw=w-6, ih=h-6, cw=iw/cols, ch=ih/rows;
+  c.fillStyle='#1c2f6a'; c.fillRect(ix,iy,iw,ih);
+  for(let r=0;r<rows;r++) for(let k=0;k<cols;k++){ c.fillStyle=(o.burn&&r===4&&k===2)?'#4a2a1a':'#2b4c9b'; c.fillRect(Math.round(ix+k*cw+.5),Math.round(iy+r*ch+.5),Math.max(1,Math.round(cw-1)),Math.max(1,Math.round(ch-1))); }
+  c.fillStyle='rgba(160,190,240,.55)'; for(let i=0;i<4;i++) c.fillRect(ix+2+i,iy+2+i*2,2,1);
+  if(o.dirty){ c.fillStyle='rgba(150,110,60,.45)'; for(let i=0;i<14;i++){ const hx=hash(i,7); c.fillRect(ix+(hx%Math.max(1,iw-3)),iy+((hx>>8)%Math.max(1,ih-3)),3,2);} c.fillStyle='rgba(120,90,50,.35)'; c.fillRect(ix,iy+ih-4,iw,4); }
+  if(o.broken){ c.strokeStyle='#f4f8ff'; c.lineWidth=Math.max(1,w/60); const cx=ix+iw*.55, cy=iy+ih*.4; c.beginPath();
+    for(let i=0;i<9;i++){ const a=i/9*Math.PI*2+.3; let px=cx,py=cy; c.moveTo(px,py); for(let s=1;s<=3;s++){ px=cx+Math.cos(a+s*.15)*iw*.18*s; py=cy+Math.sin(a+s*.15)*ih*.12*s; c.lineTo(px,py);} } c.stroke(); }
+  if(o.burn){ c.fillStyle='rgba(255,140,30,.8)'; c.fillRect(ix+2*cw+cw*.3,iy+4*ch+ch*.3,cw*.4,ch*.4); }
+  if(o.bent){ c.fillStyle='#1a1a1a'; c.fillRect(x+w-4,y-3,6,8); c.fillStyle='#8a949c'; c.fillRect(x+w-3,y-4,4,7); }
+}
+function drawModuleBack(c,x,y,w,h,m){
+  const v=m.vis; c.fillStyle='#8a949c'; c.fillRect(x,y,w,h); c.fillStyle='#f2f2ec'; c.fillRect(x+3,y+3,w-6,h-6);
+  c.fillStyle='#d8d8d0'; c.fillRect(x+3,y+h*.5,w-6,1);
+  if(v.back==='rep'){ c.strokeStyle='#9a9a90'; c.lineWidth=1; c.beginPath(); for(let i=0;i<6;i++){ const yy=y+h*(.2+i*.12); c.moveTo(x+w*.15,yy); c.lineTo(x+w*.45,yy+3); c.lineTo(x+w*.7,yy-2);} c.stroke(); }
+  if(v.back==='sev'){ const g=c.createRadialGradient(x+w*.4,y+h*.45,1,x+w*.4,y+h*.45,w*.25); g.addColorStop(0,'#3a1a08'); g.addColorStop(.5,'#8a5a20'); g.addColorStop(1,'rgba(220,190,90,0)'); c.fillStyle=g; c.fillRect(x+3,y+3,w-6,h-6); }
+  const jx=x+w*.35, jy=y+h*.08, jw=w*.3, jh=h*.12;
+  c.fillStyle=v.jbox==='rep'&&!(m.visTxt&&/aquec/.test(m.visTxt.jbox||''))?'#555':'#1a1a1a'; c.fillRect(jx,jy,jw,jh);
+  if(v.jbox==='rep'){ if(m.visTxt&&/aquec/.test(m.visTxt.jbox||'')){ c.fillStyle='rgba(190,120,40,.7)'; c.fillRect(jx-3,jy-2,jw+6,jh+4); c.fillStyle='#1a1a1a'; c.fillRect(jx,jy,jw,jh); }
+    else { c.fillStyle='#ff8a1a'; for(let i=0;i<3;i++) c.fillRect(jx+jw*(.2+i*.25),jy+jh*.3,jw*.12,jh*.4); } }
+  c.strokeStyle='#111'; c.lineWidth=Math.max(1.5,w/50); c.beginPath(); c.moveTo(jx+jw*.2,jy+jh); c.lineTo(jx-w*.1,jy+h*.25); c.moveTo(jx+jw*.8,jy+jh); c.lineTo(jx+jw+w*.1,jy+h*.25); c.stroke();
+  const conn=(cx,cy,ok,col)=>{ if(!ok) return; c.fillStyle=col; c.fillRect(cx-3,cy-1,7,5); };
+  const cut=v.cable==='rep';
+  conn(jx-w*.1,jy+h*.25,!cut,'#C8191E'); conn(jx+jw+w*.1,jy+h*.25,!cut,'#1a1a1a');
+  if(cut){ c.fillStyle='#d9773a'; c.fillRect(jx-w*.1-1,jy+h*.25-1,3,3); c.fillRect(jx+jw+w*.1-1,jy+h*.25-1,3,3); }
+}
+function visualHTML(m){
+  const v=m.vis; let rows='';
+  for(const k of ['glass','back','jbox','cable']){ const st=v[k]; const tx=(m.visTxt&&m.visTxt[k]&&st!=='ok')?m.visTxt[k]:DEFTXT[k][st]; const cl=st==='ok'?'ok':(st==='rep'?'skip':'bad');
+    rows+=`<tr><td>${PARTN[k]}</td><td><span class="chip ${cl}">${st==='ok'?'OK':st==='rep'?'REPARÁVEL':st==='broken'?'QUEBRADO':'SEVERO'}</span> ${tx}</td></tr>`; }
+  return `<canvas width="320" height="220" class="vcv"></canvas><table><tr><th>Item</th><th>Observação</th></tr>${rows}</table>
+  ${m.dirtyNote?'<div class="warn">Sem limpeza: a sujeira dificulta enxergar trincas e manchas.</div>':''}
+  <p class="ref">Checklist da ficha "Teste de módulos fotovoltaicos": vidro quebrado → reciclagem; backsheet, caixa de junção, cabos e conectores → não / reparável / severo.</p>`;
+}
+function paintVisual(pb,m){ const cv2=pb.querySelector('.vcv'); const c=cv2.getContext('2d'); c.fillStyle='#e9e2cc'; c.fillRect(0,0,320,220);
+  c.font='bold 13px monospace'; c.fillStyle='#1f6e2a'; c.fillText('FRENTE',40,16); c.fillText('VERSO',200,16);
+  drawModuleFront(c,20,24,120,190,{broken:m.broken||m.vis.glass==='broken',burn:m.burn,dirty:m.dirty,bent:m.bent});
+  drawModuleBack(c,180,24,120,190,m); }
+
+/* ----- curva I-V (modelo explícito a partir do datasheet) ----- */
+function ivCurve(P){ const k=P/MOD.pnom, Isc=MOD.isc*k, Imp=MOD.imp*k, Voc=MOD.voc, Vmp=MOD.vmp;
+  const c2=(Vmp/Voc-1)/Math.log(1-Imp/Isc), c1=(1-Imp/Isc)*Math.exp(-Vmp/(c2*Voc));
+  const pts=[]; for(let i=0;i<=80;i++){ const V=Voc*i/80; const I=Math.max(0,Isc*(1-c1*(Math.exp(V/(c2*Voc))-1))); pts.push([V,I]); }
+  return {pts,Isc,Voc,Vmp,Imp,P:Vmp*Imp,FF:(Vmp*Imp)/(Voc*Isc)}; }
+function ivHTML(P,dirty){ const iv=ivCurve(P); const sx=V=>30+V/52*260, sy=I=>150-I/15*135, py=p=>150-p/600*135;
+  const ip=iv.pts.map(([V,I])=>`${sx(V).toFixed(1)},${sy(I).toFixed(1)}`).join(' '); const pp=iv.pts.map(([V,I])=>`${sx(V).toFixed(1)},${py(V*I).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 300 175" class="ivsvg"><rect width="300" height="175" fill="#0c2a18"/>
+  ${[0,5,10,15].map(i=>`<line x1="30" x2="290" y1="${sy(i)}" y2="${sy(i)}" stroke="#1f4a30"/><text x="4" y="${sy(i)+3}" fill="#9fd" font-size="9" font-family="monospace">${i}A</text>`).join('')}
+  ${[0,10,20,30,40,50].map(v=>`<line y1="15" y2="150" x1="${sx(v)}" x2="${sx(v)}" stroke="#1f4a30"/><text x="${sx(v)-6}" y="163" fill="#9fd" font-size="9" font-family="monospace">${v}V</text>`).join('')}
+  <polyline class="cur" points="${ip}" fill="none" stroke="#5aa0ff" stroke-width="2.5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" style="transition:stroke-dashoffset 1.6s linear"/>
+  <polyline class="cur" points="${pp}" fill="none" stroke="#ff7a5a" stroke-width="2" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" style="transition:stroke-dashoffset 1.6s linear .3s"/>
+  <circle cx="${sx(iv.Vmp)}" cy="${py(iv.P)}" r="4" fill="#f2c200" class="mpp" opacity="0" style="transition:opacity .4s 1.9s"/>
+  <text x="150" y="128" fill="#5aa0ff" font-size="10" font-family="monospace">— corrente (I × V)</text><text x="150" y="141" fill="#ff7a5a" font-size="10" font-family="monospace">— potência (P × V)</text></svg>
+  <table><tr><th>Pmáx (STC)</th><th>Voc</th><th>Isc</th><th>FF</th></tr><tr><td><b>${fmt(P*(dirty?.975:1),1)} W</b></td><td>${fmt(iv.Voc,1)} V</td><td>${fmt(iv.Isc*(dirty?.975:1),2)} A</td><td>${fmt(iv.FF*100,1)} %</td></tr></table>
+  <p class="ref">Condições do ensaio: G ≈ 1.000 W/m² (sensor no plano do módulo), T medida no verso; resultados corrigidos para STC (1.000 W/m², 25 °C, AM 1,5 — IEC 60891). Média de 3 medidas.</p>
+  ${dirty?'<div class="warn">Módulo <b>não foi limpo</b>: a sujeira bloqueou parte da luz e reduziu a potência medida.</div>':''}`; }
+
+/* ----- imagem de eletroluminescência ----- */
+function paintEL(cv2,m){ const c=cv2.getContext('2d'); const W=cv2.width,H=cv2.height; c.fillStyle='#050505'; c.fillRect(0,0,W,H);
+  const cols=12, rows=6, cw=(W-16)/cols, ch=(H-16)/rows; const disc=new Set(); const total=cols*rows;
+  let s=hash(m.id.length*13,m.el.disc*7+3); let guard=0; while(disc.size<m.el.disc&&guard++<999){ s=(s*1103515245+12345)>>>0; disc.add(s%total); }
+  const crackCell=m.el.crack?((hash(m.id.charCodeAt(5)||3,9)%total)):-1;
+  for(let r=0;r<rows;r++) for(let k=0;k<cols;k++){ const i=r*cols+k, x=8+k*cw, y=8+r*ch; const base=150+(hash(i,r)%60);
+    c.fillStyle=`rgb(${base},${base},${base})`; c.fillRect(x+1,y+1,cw-2,ch-2);
+    c.fillStyle='rgba(0,0,0,.35)'; for(let b=1;b<=3;b++) c.fillRect(x+cw*b/4,y+1,1,ch-2);
+    if(disc.has(i)){ const g=c.createRadialGradient(x+cw*.5,y+ch*.55,1,x+cw*.5,y+ch*.55,cw*.55); g.addColorStop(0,'rgba(10,10,10,.95)'); g.addColorStop(1,'rgba(10,10,10,0)'); c.fillStyle=g; c.fillRect(x+1,y+1,cw-2,ch-2); }
+    if(i===crackCell){ c.fillStyle='rgba(20,20,20,.85)'; c.beginPath(); c.moveTo(x+cw*.15,y+2); c.lineTo(x+cw*.85,y+ch*.7); c.lineTo(x+cw*.85,y+ch-2); c.lineTo(x+cw*.1,y+ch-2); c.closePath(); c.fill();
+      c.strokeStyle='#000'; c.lineWidth=2; c.beginPath(); c.moveTo(x+cw*.1,y+1); c.lineTo(x+cw*.5,y+ch*.4); c.lineTo(x+cw*.9,y+ch*.75); c.moveTo(x+cw*.5,y+ch*.4); c.lineTo(x+cw*.35,y+ch*.9); c.stroke(); }
+  }
+}
+const elHTML=()=>`<canvas width="360" height="190" class="elcv" style="background:#000"></canvas><p class="ref">Imagem de EL (ilustrativa): ambiente escuro, fonte CC energizando o módulo e câmera sensível ao infravermelho próximo. Módulo representado com 72 células. Linhas verticais regulares = busbars (não são trincas).</p>`;
+
+/* ----- textos de ajuda ----- */
+const HELP={
+ cd:`<p><b>Coleta de dados (CD):</b> leia a etiqueta e o datasheet do mesmo modelo: fabricante, modelo, Pmáx, Voc, Isc, dimensões, tensão máxima do sistema, idade e taxa de degradação.</p><div class="fx">Área (m²) = comprimento × largura<br>Potência esperada (%) = 100 − idade × taxa de degradação<br>Mínimo Classe B = esperada − 10 p.p.</div><ul><li>Taxa desconhecida: use 1% ao ano.</li><li>Idade desconhecida: o módulo aprovado é no máximo Classe B (≥ 60% da potência original).</li></ul><div class="warn"><b>Sem CD:</b> não há área para o Riso nem Pmáx de referência para a curva I-V. A coleta terá de ser refeita (retrabalho).</div>`,
+ limp:`<p><b>Limpeza:</b> vem logo após o descomissionamento e antes da inspeção visual. Água e pano/escova macios, sem abrasivos.</p><div class="warn"><b>Sem limpeza:</b> sujeira esconde trincas e manchas e bloqueia luz, reduzindo a potência medida na curva I-V. O módulo pode cair de classe injustamente.</div>`,
+ vis:`<p><b>Inspeção visual (frente e verso):</b> vidro, backsheet, caixa de junção, cabos e conectores.</p><table><tr><th>Situação</th><th>Decisão</th></tr><tr><td>Vidro quebrado ou dano severo</td><td><span class="chip bad">R</span> Reciclagem</td></tr><tr><td>Danos reparáveis</td><td><span class="chip">Manutenção</span> e segue</td></tr><tr><td>Sem danos</td><td>Segue para o isolamento</td></tr></table>
+ <h4>Reparos (Pivatto, 2026, adaptado de Van der Heide et al., 2022)</h4><ul><li>Diodo/caixa de junção com falha → substituir por equivalentes.</li><li>Cabos danificados → substituir cabos e conectores.</li><li>Conector danificado/ausente → novo conector compatível.</li><li>Backsheet trincado → selante de silicone monocomponente (Beaucarne et al., 2021).</li><li>Vidro com fissura → resina fotopolimerizável (Tas; Van Sark, 2023) — no fluxograma, vidro quebrado segue para R.</li></ul><div class="warn"><b>Sem inspeção visual:</b> danos visíveis passam e o ensaio elétrico pode ser feito em módulo inseguro.</div>`,
+ iso:`<p><b>Resistência de isolamento — IEC 61215-2 (MQT 03):</b> avalia se o módulo evita fuga de corrente entre seus circuitos e a moldura.</p><ol><li>Polos curto-circuitados em um terminal do megômetro; moldura no outro.</li><li>Tensão de ensaio = maior valor entre 500 V e a tensão máxima do sistema (aqui ${MOD.vsys} V).</li><li>Aplicar por 120 s e registrar R (1 e 2 min).</li><li>Fazer a descarga capacitiva antes de desconectar.</li></ol><div class="fx">Riso = menor R (MΩ) × área (m²) ≥ 40 MΩ·m²<br>Leitura mínima no visor = 40 ÷ área = 40 ÷ ${fmt(MOD.area,3)} = <b>${fmt(40/MOD.area,1)} MΩ</b></div><div class="warn"><b>Inconformidade:</b> risco de choque, fuga de corrente, falha de isolamento que impede o inversor de conectar → <b>Reciclagem</b>. Foi o ensaio com maior reprovação entre 76 módulos com 22 anos de uso (Pivatto, 2026).</div><p class="ref">Alta tensão: só profissionais capacitados, com EPI. Ensaio a úmido (IEC 62446-1; IEC 61215-2 MQT 15) é recomendado para achar falhas ocultas.</p>`,
+ iv:`<p><b>Curva I-V — IEC 60904-1, correção a STC pela IEC 60891:</b> mede a potência que o módulo ainda entrega.</p><ul><li>Módulo limpo, sem sombra; irradiância alta e estável (≈ 1.000 W/m²).</li><li>Sensor de irradiância no plano do módulo; sensor de temperatura no verso.</li><li>Fazer 3 medidas e usar a média.</li></ul><div class="fx">Potência (%) = Pmáx medida ÷ Pmáx do datasheet × 100<br>Classe A: ≥ esperada · Classe B: ≥ esperada − 10 p.p. · abaixo: R<br>Idade desconhecida: ≥ 60% → no máximo Classe B</div><div class="warn"><b>Inconformidade:</b> potência abaixo do mínimo → módulo derruba o desempenho do sistema de segunda vida → <b>Reciclagem</b>.</div>`,
+ el:`<p><b>Eletroluminescência — IEC TS 60904-13:</b> a imagem mostra a estrutura interna das células, invisível na inspeção comum.</p><table><tr><th>Pergunta</th><th>Se SIM</th></tr><tr><td>Alguma célula com fissura?</td><td><span class="chip bad">R</span></td></tr><tr><td>Mais de 50% das células descoloridas (manchas escuras localizadas)?</td><td><span class="chip bad">R</span></td></tr></table><p>Se NÃO para as duas: <span class="chip ok">SV</span> mantém a classe da curva I-V (A ou B).</p><div class="warn"><b>Sem EL:</b> vale a classe da curva I-V, mas registre a limitação — trincas internas ficam ocultas e podem evoluir para pontos quentes.</div><p class="ref">Busbars e padrão cristalográfico não são trincas. Substring inteira escura = diodo de bypass/interconexão: investigar.</p>`
+};
+
+/* ----- cena de "batalha" (bancada de triagem) ----- */
+const battle={mod:null,st:null,shake:0,flash:0,flashCol:'#fff'};
+let BINFO=null;
+function binfo(){
+  if(!BINFO||!BINFO.isConnected){ BINFO=el('div','box binfo'); UI.appendChild(BINFO); }
+  const m=battle.mod, st=battle.st; if(!m){ BINFO.style.display='none'; return; } BINFO.style.display='';
+  const pct=st.pct; const col=pct==null?'#999':st.cls==='A'?'#32A041':st.cls==='B'?'#f2b233':'#C8191E';
+  const chips=STEPS.map(s=>{ const r=st.res[s.id]; const cl=r==='ok'?'ok':r==='fail'?'bad':r==='skip'?'skip':(st.cur===s.id?'cur':''); return `<span class="chip ${cl}">${s.s}</span>`; }).join('');
+  BINFO.innerHTML=`<div class="t"><span>MÓD ${m.id}</span><span>${MOD.pnom} W</span></div><div class="pw"><span>POT</span><div class="bar"><i style="width:${pct==null?0:Math.min(100,pct)}%;background:${col}"></i></div><span>${pct==null?'???':fmt(pct,1)+'%'}</span></div><div class="chips">${chips}</div>`;
+}
+function drawBattle(){
+  ctx.fillStyle='#bfd3c6'; ctx.fillRect(0,0,VW,60); ctx.fillStyle='#32A041'; ctx.fillRect(0,46,VW,3); ctx.fillStyle='#8aa595'; ctx.fillRect(0,56,VW,4);
+  ctx.fillStyle='#e9e2cc'; ctx.fillRect(0,60,VW,84); ctx.fillStyle='#d8cfb4'; for(let y=64;y<144;y+=10) ctx.fillRect(0,y,VW,1);
+  ctx.fillStyle='#a9b98f'; ctx.beginPath(); ctx.ellipse(124,70,30,7,0,0,7); ctx.fill(); ctx.beginPath(); ctx.ellipse(40,128,34,8,0,0,7); ctx.fill();
+  const m=battle.mod; if(m){ const sx=battle.shake>0?Math.round(Math.sin(T*60)*3):0; if(battle.shake>0) battle.shake-=1/60;
+    drawModuleFront(ctx,106+sx,8,38,60,{dirty:!battle.st.res.limp||battle.st.res.limp==='skip',burn:false,broken:false});
+    if(battle.st.repaired){ ctx.fillStyle='#f2c200'; ctx.fillRect(140+sx,8,8,8); ctx.fillStyle='#1a1a1a'; ctx.fillRect(143+sx,10,2,4); } }
+  const img=sprite('player','up',0); ctx.save(); ctx.imageSmoothingEnabled=false; ctx.drawImage(img,0,0,16,16,16,62,48,48); ctx.restore();
+  if(battle.flash>0){ battle.flash-=1/60; ctx.fillStyle=battle.flashCol; ctx.globalAlpha=Math.max(0,battle.flash*3); ctx.fillRect(0,0,VW,VH); ctx.globalAlpha=1; }
+}
+
+async function runTriage(){
+  const C=CH[G.chapter]; const prev={map:world.map,p:{...world.p}};
+  await fadeOut(); scene='battle'; updateHud(); battle.mod=null; binfo(); await fadeIn();
+  await say(`Bancada de triagem da String ${C.string}. Vamos avaliar ${C.lot.length} módulos representativos, um por um, seguindo o fluxograma.`,{name:'Técnico Caio'});
+  for(const m of C.lot) await evalModule(m);
+  battle.mod=null; binfo();
+  await restSummary(C);
+  await fadeOut(); scene='world'; if(BINFO) BINFO.style.display='none'; world.map=prev.map; world.p=prev.p; updateHud(); await fadeIn();
+  await chapterReport();
+}
+async function evalModule(m0){
+  const m={...m0, age: m0.age===null?null:MOD.age};
+  const st={res:{},cur:'cd',pct:null,cls:null,repaired:false,dirty:false,notes:[]};
+  battle.mod=m; battle.st=st; binfo();
+  await say(`Um módulo da String apareceu na bancada! {b}MÓD ${m.id}{/}`);
+  let final=null;
+  for(let i=0;i<STEPS.length&&!final;i++){
+    const s=STEPS[i]; st.cur=s.id; binfo();
+    let act=null;
+    while(act===null){
+      await say(`Etapa ${i+1}/6: {b}${s.n}{/}. O que fazer?`,{keep:true,narrow:true});
+      const c=await choose(['EXECUTAR','PULAR','FICHA','AJUDA'],{battle:true,cancel:false}); hideDlg();
+      if(c===2) await panel(fichaHTML(m,st),{title:'Ficha · MÓD '+m.id});
+      else if(c===3) await panel(HELP[s.id],{title:'Ajuda · '+s.n});
+      else act=c;
+    }
+    if(act===1){ const ok=await confirmSkip(s); if(!ok){ i--; continue; } st.res[s.id]='skip'; addPts(SKIPPTS[s.id],'etapa pulada'); binfo(); continue; }
+    const r=await runStep(s.id,m,st); binfo();
+    if(r==='R'){ final='R'; }
+  }
+  st.cur=null; binfo();
+  await finishModule(m,st,final);
+}
+async function confirmSkip(s){
+  const W={cd:'Sem a etiqueta você fica sem área, Pmáx e idade: os cálculos do Riso e da curva I-V vão exigir retrabalho.',limp:'A sujeira pode esconder defeitos e reduzir a potência medida na curva I-V.',
+    vis:'Danos visíveis passam despercebidos. Sem esta etapa o módulo NÃO pode ser declarado apto para segunda vida.',iso:'Sem Riso não há garantia de segurança elétrica (choque, fuga de corrente). Sem esta etapa o módulo NÃO pode ser declarado apto.',
+    iv:'Sem curva I-V não se conhece a potência remanescente nem a classe. Sem esta etapa o módulo NÃO pode ser declarado apto.',el:'A EL é opcional: vale a classe da curva I-V, mas trincas internas ficam ocultas. Registre a limitação.'};
+  const i=await ask(`{r}Pular ${s.n}?{/} ${W[s.id]}`,['Pular mesmo assim','Voltar e executar']); return i===0;
+}
+async function ensureCD(m,st){
+  if(st.res.cd==='ok') return;
+  await say('{r}Faltam dados!{/} Sem a etiqueta não há área nem Pmáx de referência. A coleta de dados precisa ser feita agora (retrabalho).');
+  await runStep('cd',m,st,true);
+}
+async function runStep(id,m,st,forced){
+  if(id==='cd'){
+    const known=m.age!==null;
+    await panel(`<div class="lcd"><b>ETIQUETA</b> · ${MOD.maker}<br>Modelo ${MOD.model} · Monofacial<br>Pmáx <b>${MOD.pnom} W</b> · Voc ${fmt(MOD.voc,1)} V · Isc ${fmt(MOD.isc,2)} A<br>Vmp ${fmt(MOD.vmp,1)} V · Imp ${fmt(MOD.imp,2)} A<br>Dimensões ${fmt(MOD.L,3)} × ${fmt(MOD.Wd,3)} m · Tensão máx. sistema ${MOD.vsys} V</div>
+      <table><tr><td>Área = A × L</td><td><b>${fmt(MOD.L,3)} × ${fmt(MOD.Wd,3)} = ${fmt(MOD.area,3)} m²</b></td></tr><tr><td>Idade</td><td>${known?`<b>${MOD.age} anos</b> (instalado em ${MOD.year})`:'<b>não sei</b>'}</td></tr><tr><td>Degradação</td><td>${fmt(MOD.rate,2)} %/ano (datasheet, linear)</td></tr></table>
+      ${m.label?`<div class="warn">${m.label}</div>`:''}<div class="fx">Potência esperada (%) = 100 − idade × taxa</div>`,{title:'00 · Coleta de dados',tag:'CD'});
+    if(known){ const ex=100-MOD.age*MOD.rate;
+      await quiz(`Idade ${MOD.age} anos e degradação de ${fmt(MOD.rate,2)}%/ano. Qual a potência esperada?`,[`${fmt(ex,1)}%`,`${fmt(100-MOD.rate,1)}%`,`${fmt(100-MOD.age*MOD.rate*2,1)}%`],0,`Esperada = 100 − ${MOD.age} × ${fmt(MOD.rate,2)} = {b}${fmt(ex,1)}%{/}. Classe A: ≥ ${fmt(ex,1)}%. Classe B: de ${fmt(ex-10,1)}% a ${fmt(ex,1)}%. Abaixo de ${fmt(ex-10,1)}%: reciclagem.`,{pts:forced?0:10});
+      m.exp=ex; m.min=ex-10; }
+    else { await quiz('A idade deste módulo é desconhecida. Qual critério se aplica na curva I-V?',['Aprovado se ≥ 60% da potência original, no máximo Classe B','Usa-se 25 anos como idade padrão','Aprovado direto como Classe A'],0,'Sem idade não há potência esperada. Critério do fluxograma: ≥ 60% da potência original → no máximo {b}Classe B{/}.',{pts:forced?0:10}); m.exp=null; }
+    st.res.cd='ok'; return 'ok';
+  }
+  if(id==='limp'){ await say('Limpando com água e pano macio, sem abrasivos... {g}Pronto!{/} Frente e verso limpos.'); battle.flash=.25; battle.flashCol='#fff'; st.res.limp='ok'; return 'ok'; }
+  if(id==='vis'){
+    const vm={...m,dirty:st.res.limp!=='ok',dirtyNote:st.res.limp!=='ok'};
+    await panel(visualHTML(vm),{title:'01 · Inspeção visual · '+m.id,onOpen:(p,pb)=>paintVisual(pb,vm)});
+    const out=visOutcome(m.vis); const a=out==='OK'?0:out==='M'?1:2;
+    await quiz('Qual a decisão da inspeção visual?',['Sem danos: segue para o isolamento','Dano reparável: manutenção e segue','Vidro quebrado/dano severo: reciclagem'],a,
+      out==='OK'?'Nenhum dano visível: o módulo segue para a resistência de isolamento.':out==='M'?'Dano reparável: o módulo vai para {b}manutenção{/} e depois volta ao fluxo.':'Vidro quebrado ou dano severo → {r}reciclagem{/}.');
+    if(out==='R'){ st.res.vis='fail'; return 'R'; }
+    if(out==='M'){ await say('{b}MANUTENÇÃO{/} — o módulo vai para a bancada de reparo.');
+      await quiz(m.rep.q,m.rep.o,m.rep.a,'Reparos simples (caixa de junção, cabos, conectores) podem ser feitos em campo, com baixo custo; o backsheet aceita selante de silicone. Depois do reparo, o módulo refaz os testes do fluxo.');
+      st.repaired=true; G.stats.man++; G.chStats.man++; battle.flash=.3; battle.flashCol='#f2c200'; }
+    st.res.vis='ok'; return 'ok';
+  }
+  if(id==='iso'){
+    await ensureCD(m,st);
+    let R=m.R.slice(); let forcedFail=false;
+    if(st.res.vis==='skip'&&visOutcome(m.vis)==='M'){ R=[4.2,3.6]; forcedFail=true; }
+    const Rm=Math.min(...R), Riso=Rm*MOD.area;
+    await panel(`<div class="lcd"><div>MEGÔMETRO · TESTE ${MOD.vsys} V</div><div class="big" id="lcdv">0 s</div><div id="lcdr">R 1 min: — · R 2 min: —</div></div><div class="warn">⚡ Alta tensão: EPI, módulo isolado de outros circuitos, descarga capacitiva antes de desconectar.</div><p class="ref">Polos curto-circuitados em um terminal; moldura no outro. Ensaio de 120 s (IEC 61215-2, MQT 03).</p>`,
+      {title:'02 · Resistência de isolamento',tag:'Riso',onOpen:async(p)=>{ const v=p.querySelector('#lcdv'), r=p.querySelector('#lcdr');
+        for(let s=0;s<=120;s+=4){ v.textContent=s+' s'; if(s===60) r.innerHTML=`R 1 min: <b>${fmt(R[0],1)} MΩ</b> · R 2 min: —`; tone(400+s*3,.02,0,'square',.015); await sleep(28); }
+        r.innerHTML=`R 1 min: <b>${fmt(R[0],1)} MΩ</b> · R 2 min: <b>${fmt(R[1],1)} MΩ</b>`; v.textContent='120 s ✔'; }});
+    const pass=Riso>=40;
+    await quiz(`Menor leitura: ${fmt(Rm,1)} MΩ. Área: ${fmt(MOD.area,3)} m². O módulo atende ao critério Riso ≥ 40 MΩ·m²?`,['Sim: segue para a curva I-V','Não: reciclagem'],pass?0:1,
+      `Riso = ${fmt(Rm,1)} × ${fmt(MOD.area,3)} = {b}${fmt(Riso,1)} MΩ·m²{/} ${pass?'≥':'<'} 40. (Atalho: leitura mínima = 40 ÷ ${fmt(MOD.area,3)} = ${fmt(40/MOD.area,1)} MΩ.)`);
+    if(!pass){ st.res.iso='fail'; battle.shake=.5;
+      await say('{r}Inconformidade:{/} isolamento insuficiente = risco de choque e de fuga de corrente; em uma string, faz o inversor acusar falha de isolamento. Destino: {r}reciclagem{/}.');
+      if(forcedFail) await say('{r}Consequência de pular a inspeção visual:{/} o dano reparável não foi consertado e comprometeu o isolamento. Com a manutenção, este módulo poderia ter passado!');
+      else if(m.why) await say(m.why);
+      return 'R'; }
+    st.res.iso='ok'; return 'ok';
+  }
+  if(id==='iv'){
+    await ensureCD(m,st);
+    const dirty=st.res.limp!=='ok'; const Pm=m.P*(dirty?.975:1); const pct=Pm/MOD.pnom*100;
+    await panel(ivHTML(m.P,dirty),{title:'03 · Curva I-V',tag:'STC',onOpen:async(p)=>{ await sleep(60); p.querySelectorAll('.cur').forEach(e=>e.style.strokeDashoffset=0); p.querySelector('.mpp').style.opacity=1; tone(523,.1); tone(784,.15,.2); await sleep(400); }});
+    let cls; if(m.exp==null) cls=pct>=60?'B':'R'; else cls=pct>=m.exp-1e-9?'A':pct>=m.min-1e-9?'B':'R';
+    const a={A:0,B:1,R:2}[cls];
+    const exp=m.exp==null?`Idade desconhecida: ${fmt(pct,1)}% ${pct>=60?'≥':'<'} 60% → ${cls==='B'?'{b}Classe B{/} (máximo permitido)':'{r}reciclagem{/}'}.`
+      :`Potência = ${fmt(Pm,1)} ÷ ${MOD.pnom} = {b}${fmt(pct,1)}%{/}. Esperada ${fmt(m.exp,1)}%, mínimo B ${fmt(m.min,1)}% → ${cls==='R'?'{r}reciclagem{/}':'{b}Classe '+cls+'{/}'}.`;
+    await quiz(`Pmáx medida (STC) = ${fmt(Pm,1)} W. Qual a classificação?`,['Classe A','Classe B','Reciclagem'],a,exp);
+    st.pct=pct; st.cls=cls; binfo();
+    if(dirty&&m.exp!=null){ const pc=m.P/MOD.pnom*100; const c2=pc>=m.exp?'A':pc>=m.min?'B':'R'; if(c2!==cls) await say(`{r}Consequência de pular a limpeza:{/} limpo, o módulo mediria ${fmt(pc,1)}% e seria ${c2==='R'?'reciclagem':'Classe '+c2}. A sujeira rebaixou a classificação.`); }
+    if(cls==='R'){ st.res.iv='fail'; battle.shake=.5; await say('{r}Inconformidade:{/} potência abaixo do mínimo. Na segunda vida, ele limitaria a corrente da string inteira. Destino: {r}reciclagem{/}.'); if(m.why) await say(m.why); return 'R'; }
+    st.res.iv='ok'; return 'ok';
+  }
+  if(id==='el'){
+    await panel(elHTML(),{title:'04 · Eletroluminescência',tag:'EL',onOpen:(p)=>paintEL(p.querySelector('.elcv'),m)});
+    const q1=await quiz('Observe a imagem. Existe alguma célula com fissura?',['Sim, há fissura','Não há fissura'],m.el.crack?0:1,m.el.crack?'Há uma trinca (linha escura que isola parte da célula). Qualquer fissura → {r}reciclagem{/}.':'Não há trincas: as linhas regulares são busbars. Agora conte as manchas escuras.');
+    if(m.el.crack){ st.res.el='fail'; battle.shake=.5; await say('{r}Inconformidade:{/} fissuras podem não derrubar a potência hoje, mas evoluem para áreas inativas e pontos quentes. Destino: {r}reciclagem{/}.'); if(m.why) await say(m.why); return 'R'; }
+    const pc=m.el.disc/72*100; const over=pc>50;
+    await quiz(`Há ${m.el.disc} células com manchas escuras localizadas em 72. Mais de 50% estão descoloridas?`,['Sim, mais de 50%','Não, 50% ou menos'],over?0:1,`${m.el.disc} ÷ 72 = {b}${fmt(pc,1)}%{/} ${over?'> 50% → {r}reciclagem{/}.':'≤ 50% → mantém a classe da curva I-V.'}`);
+    if(over){ st.res.el='fail'; battle.shake=.5; if(m.why) await say(m.why); return 'R'; }
+    st.res.el='ok'; return 'ok';
+  }
+}
+async function finishModule(m,st,final){
+  const mand=['vis','iso','iv'].filter(k=>st.res[k]==='skip');
+  if(final==='R'){ battle.flash=.3; battle.flashCol='#C8191E'; SFX.bad(); G.stats.r++; G.chStats.r++;
+    await say(`MÓD ${m.id} → {r}RECICLAGEM (R){/}. Vai para o pallet R e segue no próximo lote para a recicladora.`); return; }
+  if(mand.length){
+    const nm=mand.map(k=>STEPS.find(s=>s.id===k).n).join(', ');
+    const i=await ask(`{y}NÃO QUALIFICADO:{/} faltou ${nm}. Sem evidência, o módulo não pode ser declarado apto. Destino?`,['Estoque: refazer os testes depois','Enviar para reciclagem','Vender sem teste ("segunda vida")']);
+    if(i===2){ SFX.bad(); addPts(-30,'mercado cinza'); G.stats.cinza++; G.chStats.nq++; G.stats.nq++;
+      await panel(`<div class="warn"><b>Mercado cinza!</b> Painéis vendidos como "segunda vida" sem testes podem não funcionar e expor o comprador a riscos.</div><p>No estudo com especialistas de Europa, Austrália, Brasil e EUA, entrevistados relatam empresas que vendem módulos <b>sem testar</b>, sem conhecer a condição, e os enviam para outros países.</p><p>Por isso as prioridades apontadas são: <b>qualificação confiável</b>, com critérios técnicos claros (ex.: IEC PAS 63525), e rastreabilidade.</p><p class="ref">Pivatto, Peters &amp; Rüther — "Why residual value does not always become circular value" (pôster).</p>`,{title:'Valor em risco',red:true}); }
+    else if(i===1){ G.stats.r++; G.chStats.r++; await say('Módulo enviado para a reciclagem. O valor de reuso que ele talvez tivesse se perdeu, mas o destino é seguro.'); }
+    else { G.stats.nq++; G.chStats.nq++; await say('Registrado como {y}pendente{/}: volta para a triagem quando a equipe puder concluir os testes.'); }
+    return; }
+  const cls=st.cls||'B'; battle.flash=.35; battle.flashCol='#5bff8a'; SFX.ok();
+  if(cls==='A'){ G.stats.sva++; G.chStats.sva++; } else { G.stats.svb++; G.chStats.svb++; }
+  await say(`MÓD ${m.id} → {g}APTO PARA SEGUNDA VIDA (SV) · CLASSE ${cls}{/}! Vai para o pallet SV.`);
+  if(st.res.el==='skip'){ await say('Ficha registra: {y}EL não realizada{/} (limitação).');
+    if(m.el.crack){ SFX.bad(); addPts(-10,'trinca oculta'); await say('{r}Consequência:{/} havia uma fissura que só a EL mostraria. Meses depois, no sistema de segunda vida, ela evoluiu para um ponto quente: o módulo voltou, com custo de frete e de troca.'); } }
+}
+function fichaHTML(m,st){
+  const r=k=>st.res[k]==='ok'?'<span class="chip ok">OK</span>':st.res[k]==='fail'?'<span class="chip bad">REPROVADO</span>':st.res[k]==='skip'?'<span class="chip skip">PULADO</span>':'<span class="chip">—</span>';
+  return `<table><tr><th>Etapa</th><th>Resultado</th></tr>${STEPS.map(s=>`<tr><td>${s.n}</td><td>${r(s.id)}</td></tr>`).join('')}</table>
+  <table><tr><td>Módulo</td><td>${m.id} · ${MOD.model} · ${MOD.pnom} W</td></tr><tr><td>Área</td><td>${st.res.cd==='ok'?fmt(MOD.area,3)+' m²':'—'}</td></tr><tr><td>Idade</td><td>${st.res.cd==='ok'?(m.age===null?'não sei':m.age+' anos'):'—'}</td></tr><tr><td>Potência esperada</td><td>${m.exp!=null&&st.res.cd==='ok'?fmt(m.exp,1)+' %':'—'}</td></tr><tr><td>Potência medida</td><td>${st.pct!=null?fmt(st.pct,1)+' %':'—'}</td></tr><tr><td>Classe</td><td>${st.cls||'—'}</td></tr><tr><td>Manutenção</td><td>${st.repaired?'Sim':'Não'}</td></tr></table>
+  <p class="ref">Baseada na ficha "Teste de módulos fotovoltaicos — aula prática" (SouCircular). Critérios: Pivatto et al. (2025), Journal of Cleaner Production.</p>`;
+}
+async function restSummary(C){
+  const R=C.rest, n=R.a+R.b+R.r;
+  G.stats.sva+=R.a; G.stats.svb+=R.b; G.stats.r+=R.r; G.chStats.sva+=R.a; G.chStats.svb+=R.b; G.chStats.r+=R.r;
+  await panel(`<p>Os outros <b>${n} módulos</b> da String ${C.string} passaram pelo mesmo fluxo com a equipe:</p><table><tr><th>Destino</th><th>Qtd.</th></tr><tr><td><span class="chip ok">SV</span> Classe A</td><td>${R.a}</td></tr><tr><td><span class="chip ok">SV</span> Classe B</td><td>${R.b}</td></tr><tr><td><span class="chip bad">R</span> Reciclagem</td><td>${R.r}</td></tr></table>
+  <div class="ok">Para onde vão os módulos de segunda vida? Especialistas consultados recomendaram aplicá-los preferencialmente em <b>sistemas de menor porte, isolados e/ou monitorados</b> (Pivatto, 2026).</div><p class="ref">No estudo original (76 módulos com 22 anos), a taxa de reuso foi de 68%; 55% dos aprovados superaram a potência prevista em ficha técnica.</p>`,{title:'Restante da string'});
+}
+async function chapterReport(){
+  const C=CH[G.chapter], s=G.chStats; SFX.fan();
+  if(!G.badges.includes(G.chapter)) G.badges.push(G.chapter);
+  await panel(`<div style="text-align:center"><span class="badge" style="background:${C.badge.c};width:3.4em;height:3.4em;font-size:1.4em">${C.badge.s}</span><br><b>${C.badge.n}</b> conquistada!</div>
+  <table><tr><th colspan="2">Dia ${G.chapter} · ${C.title}</th></tr><tr><td>Segunda vida · Classe A</td><td>${s.sva}</td></tr><tr><td>Segunda vida · Classe B</td><td>${s.svb}</td></tr><tr><td>Reciclagem (R)</td><td>${s.r}</td></tr><tr><td>Manutenções</td><td>${s.man}</td></tr><tr><td>Não qualificados</td><td>${s.nq}</td></tr><tr><td>Material reciclado</td><td>${fmt(s.kg,1)} kg</td></tr><tr><td>Receita de subprodutos</td><td>${brl(s.money)}</td></tr><tr><td>Pontos no dia</td><td>${s.pts}</td></tr></table>
+  <p class="ref">Pontuação total: ${G.stats.pts} pts.</p>`,{title:'RELATÓRIO DO DIA',tag:'★'});
+  if(G.chapter<4){ G.chapter++; saveGame(); await say('Progresso salvo. Um novo dia começa na UFV Boituva...'); setTimeout(()=>startChapter(G.chapter),60); return; }
+  G.chapter=1; saveGame(); return ending();
+}
+async function ending(){
+  const s=G.stats; const tot=s.sva+s.svb+s.r+s.nq; const reuse=tot?((s.sva+s.svb)/tot*100):0;
+  await panel(`<div style="text-align:center;font-size:1.15em"><b>CERTIFICADO DE GUARDIÃ(O) SOLAR</b></div><p style="text-align:center">${G.badges.sort().map(b=>`<span class="badge" style="background:${CH[b].badge.c}">${CH[b].badge.s}</span>`).join('')}</p>
+  <table><tr><td>Módulos avaliados/destinados</td><td>${tot}</td></tr><tr><td>Segunda vida (A + B)</td><td>${s.sva+s.svb} (${fmt(reuse,0)}%)</td></tr><tr><td>Reciclagem</td><td>${s.r}</td></tr><tr><td>Manutenções feitas</td><td>${s.man}</td></tr><tr><td>Módulos furtados</td><td>${s.stolen}</td></tr><tr><td>Vendas no mercado cinza</td><td>${s.cinza}</td></tr><tr><td>Material reciclado</td><td>${fmt(s.kg,1)} kg</td></tr><tr><td>Receita de subprodutos</td><td>${brl(s.money)}</td></tr><tr><td><b>Pontuação</b></td><td><b>${s.pts}</b></td></tr></table>
+  <div class="ok"><b>Valor residual só vira valor circular quando sobrevive às transições entre os atores.</b> Você qualificou, alocou e destinou cada módulo com evidência técnica.</div><p class="ref">IFSP Câmpus Boituva · Economia Circular Fotovoltaica.</p>`,{title:'FIM DE JOGO',tag:'★★★★'});
+  scene='title'; hideDlg(); showTitle();
+}
+
+/* =====================================================================
+   CICLO DE RECICLAGEM: estrada do valor residual + SunR
+   ===================================================================== */
+const ROAD=[
+ {t:'1 · LIBERAÇÃO',q:'Quando o valor residual fica disponível? Os módulos saíram da string. O que fazer com eles?',
+  o:['Registrar no inventário (nº de série, causa, data, fotos) e emitir a documentação de transporte do resíduo','Deixar no pátio até alguém decidir','Vender para um sucateiro que apareceu no portão'],a:0,
+  e:'Decisões de descomissionamento, responsabilidade e rastreabilidade definem se o valor fica disponível. Parado no pátio ou no mercado informal, ele se perde.'},
+ {t:'2 · QUALIFICAÇÃO',q:'O módulo pode ser qualificado com credibilidade? Estes têm vidro quebrado.',
+  o:['Registrar a inspeção visual (ficha + fotos): vidro quebrado → reciclagem, sem gastar ensaios caros','Fazer curva I-V e EL completas em todos, mesmo quebrados','Declarar como "segunda vida" sem testes para vender mais caro'],a:0,
+  e:'Testar custa: para módulos sem chance de reuso, a inspeção visual documentada basta. E vender como segunda vida sem testes alimenta o mercado cinza.'},
+ {t:'3 · ALOCAÇÃO',q:'Qual caminho preserva o valor remanescente?',
+  o:['Quebrados → reciclagem; os demais da string → triagem para reuso','Tudo para reciclagem, é mais simples','Tudo para reuso, sem separar'],a:0,
+  e:'"É preciso testar antes de reciclar": o reuso preserva mais valor que a reciclagem, mas só para módulos seguros e com desempenho comprovado.'},
+ {t:'4 · CONVERSÃO OPERACIONAL',q:'A rota escolhida opera com custo e escala viáveis? Como transportar?',
+  o:['Paletizar com cantoneiras, consolidar a carga e programar a coleta com a recicladora','Empilhar soltos na caçamba de uma caminhonete','Mandar um módulo por vez, assim que quebrar'],a:0,
+  e:'Escala e logística definem o custo. A SunR usa um contêiner móvel de 40 pés que pode ir até a usina — ótimo para grandes volumes; para lotes pequenos, consolidar a carga reduz o frete.'},
+ {t:'5 · ABSORÇÃO NO MERCADO',q:'Existe mercado para o que sai da reciclagem?',
+  o:['Sim, se houver compradores definidos: fundição (alumínio), vidreira, cobre e refino de silício/prata','Triturar e decidir depois o que fazer','Não importa: reciclar já basta'],a:0,
+  e:'Sem demanda a jusante, o material reciclado vira estoque parado. Especificações dos compradores precisam estar alinhadas com a qualidade do material recuperado.'}];
+let roadState=null;
+async function startRoad(n){
+  roadState={n,back:{x:15,y:28}}; G.value=100; G.stage='road';
+  await say('{g}CICLO DE RECICLAGEM{/} — siga a {b}estrada do valor residual{/} até a SunR. Em cada posto há uma decisão. Erros colocam o {r}VALOR EM RISCO{/}!');
+  await panel(`<p>Os módulos danificados saem da usina rumo à <b>SunR</b>, recicladora pioneira na América Latina com tecnologia nacional (fundada em 2020): separação <b>mecânica</b>, sem químicos, dentro de um <b>contêiner de 40 pés móvel</b>, com unidades em SP e MG.</p>
+  <table><tr><th>#</th><th>Posto</th><th>Pergunta-chave</th></tr><tr><td>1</td><td>Liberação</td><td>Quando o valor residual fica disponível?</td></tr><tr><td>2</td><td>Qualificação</td><td>O módulo pode ser qualificado com credibilidade?</td></tr><tr><td>3</td><td>Alocação</td><td>Qual caminho preserva o valor?</td></tr><tr><td>4</td><td>Conversão operacional</td><td>Opera com custo e escala viáveis?</td></tr><tr><td>5</td><td>Absorção</td><td>Existe mercado para o resultado?</td></tr></table>
+  <p class="ref">Pivatto, Peters &amp; Rüther — "Why residual value does not always become circular value"; Pivatto (2026); Oliveira (2023).</p>`,{title:'Estrada do valor residual'});
+  await fadeOut(); MAPS.roadMap=MAPS.road(); loadMap(MAPS.roadMap,2,1,'right'); world.p.truck=true; showValueBar(true); updateHud(); await fadeIn();
+  await say('Dirija o caminhão pela estrada. Segure {r}B{/} para acelerar.');
+}
+function roadStep(x,y){ const c=tileAt(x,y); if(!'12345'.includes(c)) return; const i=+c-1; if(G.flags['cp'+i]) return; G.flags['cp'+i]=true; runScript(()=>roadQuiz(i)); }
+async function roadQuiz(i){
+  const R=ROAD[i]; SFX.sel();
+  const r=await quiz(`{b}POSTO ${R.t}{/}|${R.q}`,R.o,R.a,R.e,{pts:10});
+  if(!r.ok){ G.value=Math.max(0,G.value-20); toast('VALOR EM RISCO! −20%','r'); }
+  showValueBar(true);
+}
+async function roadFinish(){
+  if(!G.flags.cp4) return say('Ainda faltam postos na estrada.');
+  showValueBar(false);
+  await panel(`<div style="text-align:center"><b style="font-size:1.3em">VALOR CIRCULAR REALIZADO: ${G.value}%</b></div><div class="bar" style="margin:calc(var(--u)*2) 0"><i style="width:${G.value}%"></i></div>
+  <div class="ok">"O valor residual só se torna valor circular quando sobrevive às transições entre os atores."</div><p>Três prioridades apontadas pelo estudo: 1) descomissionamento rastreável e responsabilidade definida; 2) qualificação confiável, com critérios técnicos claros; 3) conectar as rotas à absorção no mercado.</p>`,{title:'Chegada à SunR'});
+  addPts(Math.round(G.value/10),'valor preservado');
+  await fadeOut(); world.p.truck=false; G.stage='sunr'; G.sunr=0; loadMap(MAPS.sunr(),6,8,'up'); updateHud(); await fadeIn();
+  await say(`Bem-vinda(o) à {b}SunR{/}! Chegaram ${roadState.n} módulos da UFV Boituva. Siga as estações na ordem: balança, desmontagem, contêiner de separação, big bags e vendas.`,{name:'Bia · SunR'});
+}
+/* ----- SunR ----- */
+const SUNR_ST=[{c:'Q',x:2,y:3},{c:'U',x:4,y:3},{c:'K',x:8,y:4},{c:'J',x:9,y:7},{c:'N',x:2,y:7}];
+function sunrMarkers(){ world.markers=G.sunr<5?[{x:SUNR_ST[G.sunr].x,y:SUNR_ST[G.sunr].y,col:'#1d4fb8'}]:[{x:6,y:9,col:'#1f6e2a'}]; updateHud(); }
+function lotMass(n){ const kg=n*MOD.kg; return MAT.map(m=>({...m,kg:kg*m.pct/100})); }
+async function talkBia(){ const N={name:'Bia · SunR'};
+  const H=['Comece pela {b}balança{/}, à esquerda: conferência e pesagem.','Agora a {b}bancada de desmontagem{/}: molduras e caixas de junção saem antes da trituração.','Hora do {b}contêiner de separação mecânica{/}!','Confira os {b}big bags{/} com os subprodutos.','Vamos ao {b}escritório{/} negociar a venda dos materiais.','Tudo pronto! Saia pelo tapete vermelho para voltar à usina.'];
+  return say(H[G.sunr],N); }
+async function sunrInteract(x,y,c){
+  const idx=SUNR_ST.findIndex(s=>s.c===c); if(idx<0) return;
+  if(idx>G.sunr) return say('Calma! Siga a ordem das estações (marcador azul).');
+  if(idx<G.sunr) return say('Esta etapa já foi concluída.');
+  const n=roadState.n, kg=n*MOD.kg, M=lotMass(n);
+  if(idx===0){
+    await say('{b}RECEBIMENTO{/}: conferir a nota de remessa e o manifesto de transporte do resíduo, contar os módulos e pesar a carga.');
+    await quiz(`Chegaram ${n} módulos de ~${MOD.kg} kg. Qual o peso aproximado da carga?`,[`${fmt(kg,0)} kg`,`${fmt(kg/10,0)} kg`,`${fmt(kg*10,0)} kg`],0,`${n} × ${MOD.kg} kg ≈ {b}${fmt(kg,0)} kg{/}. Pesagem e documentação garantem a rastreabilidade do resíduo.`);
+  }
+  if(idx===1){
+    await say('{b}PREPARAÇÃO{/}: a moldura de alumínio é retirada {b}antes{/} da trituração; a caixa de junção e os cabos (cobre) também são separados.');
+    await mash('Aperte A repetidamente para soltar as molduras e as caixas de junção!',14);
+    await say(`Separados: ${fmt(M[1].kg,1)} kg de alumínio (molduras) e ${fmt(M[2].kg,2)} kg de cobre (cabos e fitas).`);
+  }
+  if(idx===2){
+    await panel(`<p>O laminado (vidro + EVA + células + backsheet) entra no contêiner de separação mecânica:</p><ol class="proc"><li>Trituração (moinho de facas/martelos)</li><li>Moagem fina (partículas de 1 a 2 mm)</li><li>Peneiramento em 5 peneiras de granulometrias diferentes</li><li>Separação por densidade / ar</li><li>Ensacamento em big bags</li></ol><div class="bar"><i id="pbar" style="width:0%"></i></div>
+    <div class="ok">Processo mecânico, sem produtos químicos, com recuperação de até 95% dos materiais; tudo dentro de um contêiner, o que evita a emissão de material particulado e protege os trabalhadores.</div><p class="ref">Oliveira (2023): estudo com resíduos de uma recicladora brasileira; IRENA (2016); Chowdhury et al. (2020).</p>`,
+      {title:'Separação mecânica',lock:3200,onOpen:async(p)=>{ const li=p.querySelectorAll('.proc li'), b=p.querySelector('#pbar'); for(let i=0;i<li.length;i++){ li[i].style.color='#13802a'; li[i].style.fontWeight='900'; b.style.width=((i+1)/li.length*100)+'%'; SFX.cut(); await sleep(560);} SFX.ok(); }});
+  }
+  if(idx===3){
+    await panel(`<table><tr><th>Big bag</th><th>%</th><th>kg</th></tr>${M.map(m=>`<tr><td><span style="display:inline-block;width:.9em;height:.9em;background:${m.col};border:1px solid #333;vertical-align:middle"></span> ${m.n}</td><td>${fmt(m.pct,m.pct%1?2:0)}</td><td>${fmt(m.kg,2)}</td></tr>`).join('')}<tr><th>Total</th><th>~100</th><th>${fmt(kg,1)}</th></tr></table>
+    <p>Composição típica em massa de um módulo de silício cristalino: ~76% vidro, 10% polímeros, 8% alumínio, 5% silício, 1% cobre e menos de 0,1% de prata.</p><p class="ref">Oliveira (2023), com dados de Weckend et al. (2016). Valores variam conforme marca e ano de fabricação.</p>`,{title:'Big bags · subprodutos'});
+    await quiz('Qual material corresponde à maior parte da massa do módulo?',['Vidro','Silício','Prata'],0,'O vidro é ~3/4 da massa, mas costuma ser rebaixado ("downcycling") para usos de menor valor por contaminação com plástico e metais (Pivatto, 2026). Já a prata, com menos de 0,1% da massa, é um dos materiais de maior valor.');
+  }
+  if(idx===4){ await sales(M); }
+  G.sunr++; sunrMarkers(); SFX.ok();
+  if(G.sunr===5){ G.recycleDone=true; await say('Ciclo de reciclagem concluído! Saia pelo tapete vermelho.',{name:'Bia · SunR'}); }
+}
+function mash(msg,need){
+  return new Promise(res=>{
+    const p=el('div','box panel'); p.innerHTML=`<div class="ph"><span>Desmontagem</span><span>A!</span></div><div class="pb" style="display:flex;flex-direction:column;justify-content:center;gap:calc(var(--u)*4)"><p style="text-align:center">${msg}</p><div class="bar" style="height:calc(var(--u)*7)"><i style="width:0%"></i></div><p style="text-align:center;font-size:2em" class="mc">0%</p></div><div class="pf">toque aqui ou aperte <b>A</b></div>`;
+    UI.appendChild(p); let k=0; const bar=p.querySelector('.bar i'), mc=p.querySelector('.mc');
+    const hit=()=>{ k++; SFX.cut(); const v=Math.min(100,Math.round(k/need*100)); bar.style.width=v+'%'; mc.textContent=v+'%'; if(k>=need){ modals.splice(modals.indexOf(md),1); setTimeout(()=>{p.remove();res();},250);} };
+    p.addEventListener('pointerdown',e=>{e.preventDefault();hit();});
+    const md={onBtn(b){ if(b==='a') hit(); }}; modals.push(md);
+  });
+}
+async function sales(M){
+  await say('{b}VENDAS{/}: para cada big bag, escolha o destino correto. Preços ilustrativos, apenas para o jogo.',{name:'Bia · SunR'});
+  const Q={vidro:{o:['Indústria vidreira e outras aplicações (com o desafio do downcycling)','Aterro sanitário','Exportação como metal precioso'],e:'O vidro reciclado volta à indústria; pesquisas buscam vidro secundário com qualidade de vidro solar (ciclo fechado).'},
+    al:{o:['Fundição: vira perfis e esquadrias de portas e janelas','Aterro sanitário','Coprocessamento em cimenteira'],e:'No Brasil, as molduras vão para fundição e voltam à construção civil como esquadrias (Oliveira, 2023, citando Neofeed, 2023).'},
+    cu:{o:['Fundição/refino de cobre','Misturar com o vidro','Descartar com o rejeito'],e:'O cobre dos cabos e das fitas tem alto valor por kg e retorna à cadeia de metais.'},
+    si:{o:['Exportação para refino: recuperar prata e silício','Vender como areia de construção','Queimar o pó'],e:'Prata e silício exigem refino especializado; a recuperação química pode passar de 90%, mas ainda é cara e de escala piloto (Pivatto, 2026). Por isso o pó é exportado.'},
+    pol:{o:['Rejeito: destinação ambientalmente adequada (ex.: coprocessamento)','Queimar a céu aberto','Misturar no vidro vendido'],e:'EVA e backsheet ainda têm pouco mercado; a destinação correta tem custo — aqui, valor negativo.'}};
+  let total=0, rows='';
+  for(const m of M){ const q=Q[m.k]; const r=await quiz(`{b}${m.n}{/} · ${fmt(m.kg,2)} kg. Para onde vai?`,q.o,0,q.e,{pts:5});
+    const v=r.ok?m.kg*m.price:(m.price>0?0:m.kg*m.price*3); total+=v; if(r.ok) SFX.coin();
+    rows+=`<tr><td>${m.n}</td><td>${fmt(m.kg,2)} kg</td><td>${r.ok?brl(m.price)+'/kg':'<span class="c-r">destino errado</span>'}</td><td>${brl(v)}</td></tr>`; }
+  const kg=M.reduce((a,b)=>a+b.kg,0); G.stats.kg+=kg; G.chStats.kg+=kg; G.stats.money+=total; G.chStats.money+=total;
+  await panel(`<table><tr><th>Material</th><th>Massa</th><th>Preço*</th><th>Valor</th></tr>${rows}<tr><th colspan="3">Total do lote</th><th>${brl(total)}</th></tr></table>
+  <p class="ref">*Preços fictícios, só para o jogo. Em lotes pequenos, frete e manuseio pesam muito: por isso a viabilidade econômica da reciclagem ainda é limitada em muitas regiões (Komoto et al., 2025, citado por Pivatto, 2026).</p>`,{title:'Recibo de vendas'});
+}
+async function sunrExit(){
+  if(G.sunr<5){ await say('Ainda há etapas a cumprir na SunR (marcador azul).'); world.p.y=8; return; }
+  await fadeOut(); loadMap(MAPS.plant,15,28,'up'); updateHud(); await fadeIn();
+  await afterRecycle();
+}
+async function quickRecycle(n){
+  const M=lotMass(n); const kg=n*MOD.kg; let total=0; M.forEach(m=>total+=m.kg*m.price);
+  G.stats.kg+=kg; G.chStats.kg+=kg; G.stats.money+=total; G.chStats.money+=total;
+  await panel(`<p>${n} módulo(s) seguiram a mesma rota: documentação → transporte consolidado → SunR → desmontagem → separação mecânica → venda dos subprodutos.</p><table><tr><th>Material</th><th>kg</th><th>Valor*</th></tr>${M.map(m=>`<tr><td>${m.n}</td><td>${fmt(m.kg,2)}</td><td>${brl(m.kg*m.price)}</td></tr>`).join('')}<tr><th>Total</th><th>${fmt(kg,1)}</th><th>${brl(total)}</th></tr></table><p class="ref">*Preços fictícios.</p>`,{title:'Envio rápido · reciclagem'});
+}
+
+/* =====================================================================
+   GALPÃO DE TRIAGEM
+   ===================================================================== */
+async function talkCaio(){
+  const N={name:'Técnico Caio'};
+  if(G.stage!=='triage') return say('Aqui avaliamos módulos para segunda vida: inspeção visual, isolamento, curva I-V e eletroluminescência. Fale comigo quando chegar um lote.',N);
+  const i=await ask('O lote da string chegou. Entrar no {g}Ciclo de avaliação para segunda vida{/}?',['Entrar no ciclo','Ver o fluxograma antes','Pular o ciclo'],N);
+  if(i===1){ await panel(flowHTML(),{title:'Fluxograma de triagem'}); return talkCaio(); }
+  if(i===2){ const C=CH[G.chapter]; const n=C.lot.length+C.rest.a+C.rest.b+C.rest.r;
+    SFX.bad(); addPts(-20,'triagem pulada'); G.stats.r+=n; G.chStats.r+=n;
+    await panel(`<div class="warn"><b>Consequência:</b> ${n} módulos foram direto para a reciclagem, sem triagem.</div><p>Pelo resultado típico do fluxograma, a maior parte deles poderia ter <b>segunda vida</b>. Triturar um módulo que ainda funciona destrói o valor residual mais alto: o do produto inteiro.</p><p>Na hierarquia da economia circular, a reciclagem é a última opção: antes vêm manutenção e reuso.</p><p class="ref">Pivatto (2026).</p>`,{title:'Ciclo pulado',red:true});
+    return chapterReport(); }
+  G.stage='done'; world.markers=[];
+  await runTriage();
+}
+async function labInteract(x,y,c){
+  const T={c:'Bancada de {b}limpeza{/}: água e pano macio, sem abrasivos. A limpeza vem antes da inspeção visual.',v:'Mesa de {b}inspeção visual{/}: frente e verso, com boa iluminação.',
+    m:'{b}Megômetro{/} para resistência de isolamento: alta tensão! Só com EPI e procedimento.',i:'{b}Traçador de curva I-V{/}: a medição é feita ao ar livre, sob sol forte, com sensores de irradiância e temperatura.',
+    n:'{b}Câmara escura de eletroluminescência{/}: fonte CC + câmera sensível ao infravermelho próximo.',p:'{r}Pallet R{/}: módulos para reciclagem. Aguardam a próxima coleta consolidada.',s:'{g}Pallet SV{/}: módulos aptos para segunda vida, com ficha de ensaio.'};
+  if(T[c]) return say(T[c]);
+}
+function flowHTML(){ return `<p><b>Descomissionamento → Limpeza → Inspeção visual → Resistência de isolamento → Curva I-V → Eletroluminescência</b>. Em cada etapa há coleta de dados (CD).</p>
+  <table><tr><th>Etapa</th><th>Critério</th><th>Se não atender</th></tr>
+  <tr><td>Inspeção visual</td><td>Vidro íntegro; backsheet, caixa de junção, cabos e conectores sem danos severos</td><td>R (reparável → manutenção)</td></tr>
+  <tr><td>Isolamento</td><td>R × área ≥ 40 MΩ·m²</td><td>R</td></tr>
+  <tr><td>Curva I-V (idade conhecida)</td><td>A: ≥ esperada · B: ≥ esperada − 10 p.p.</td><td>R</td></tr>
+  <tr><td>Curva I-V (idade desconhecida)</td><td>≥ 60% da potência original → máx. B</td><td>R</td></tr>
+  <tr><td>Eletroluminescência</td><td>Sem fissuras e ≤ 50% de células descoloridas</td><td>R</td></tr></table>
+  <p><span class="chip ok">SV</span> Apto para segunda vida (mantém a classe A ou B da curva I-V).</p>
+  <p class="ref">Pivatto, M. (2026). Economia Circular: desenvolvimento de um fluxograma de apoio à decisão para a reutilização de módulos solares fotovoltaicos (segunda vida). UFSC. · Pivatto et al. (2025), J. Clean. Prod. 493, 144941.</p>`; }
+
+/* =====================================================================
+   MENU START, MANUAL, OPÇÕES
+   ===================================================================== */
+async function startMenu(){
+  const i=await choose(['TAREFAS','FICHA','MANUAL','SALVAR','OPÇÕES','TÍTULO','FECHAR'],{title:'MENU',top:true});
+  if(i===0){ return panel(objective()||'Sem tarefas agora.',{title:'Tarefas'}); }
+  if(i===1){ const s=G.stats; return panel(`<table><tr><td>Dia atual</td><td>${G.chapter} · ${CH[G.chapter].title}</td></tr><tr><td>Segunda vida A / B</td><td>${s.sva} / ${s.svb}</td></tr><tr><td>Reciclagem</td><td>${s.r}</td></tr><tr><td>Manutenções</td><td>${s.man}</td></tr><tr><td>Não qualificados</td><td>${s.nq}</td></tr><tr><td>Material reciclado</td><td>${fmt(s.kg,1)} kg</td></tr><tr><td>Receita</td><td>${brl(s.money)}</td></tr><tr><td>Pontos</td><td>${s.pts}</td></tr></table><p>${G.badges.map(b=>`<span class="badge" style="background:${CH[b].badge.c}">${CH[b].badge.s}</span>`).join('')||'Nenhuma insígnia ainda.'}</p>`,{title:'Ficha da(o) Guardiã(o)'}); }
+  if(i===2) return manualMenu();
+  if(i===3){ const ok=saveGame(); return say(ok?'Jogo salvo (o progresso volta no início do dia atual).':'Não foi possível salvar neste navegador.'); }
+  if(i===4) return optionsMenu();
+  if(i===5){ const j=await ask('Voltar à tela de título? O progresso do dia atual será perdido.',['Sim','Não']); if(j===0){ scene='title'; showValueBar(false); updateHud(); showTitle(); } }
+}
+async function optionsMenu(){
+  while(true){
+    const i=await choose([`Som: ${G.opts.sound?'LIGADO':'DESLIGADO'}`,`Texto: ${['lento','normal','rápido','instantâneo'][G.opts.speed]}`,'Avançar direto ao evento do dia','Voltar'],{title:'OPÇÕES',top:true});
+    if(i===0){ G.opts.sound=!G.opts.sound; saveGame(); }
+    else if(i===1){ G.opts.speed=(G.opts.speed+1)%4; saveGame(); }
+    else if(i===2){ return skipToEvent(); }
+    else return;
+  }
+}
+async function skipToEvent(){
+  if(G.stage!=='routine'&&G.stage!=='brief') return say('O evento deste dia já aconteceu.');
+  const C=CH[G.chapter]; G.stage='routine'; G.tasks.scada=true; G.tasks.capina=C.capN;
+  if(G.chapter===1) return stormNight();
+  await fadeOut(); loadMap(MAPS.plant,G.chapter===2?6:G.chapter===3?24:8,G.chapter===2?14:G.chapter===3?18:12,G.chapter===2?'down':'up'); updateHud(); await fadeIn();
+  if(G.chapter===2){ G.tasks.scada=false; return hotScada(); }
+  if(G.chapter===3){ return stoneEvent(); }
+  if(G.chapter===4){ G.night=true; G.tasks.ronda={inv1:1,inv2:1}; return theftEvent(); }
+}
+async function manualMenu(){
+  while(true){
+    const i=await choose(['A usina','Fluxograma de 2ª vida','Ensaios e normas','Reciclagem','Estrada do valor','Legislação','Referências','Voltar'],{title:'MANUAL DO GUARDIÃO',top:true});
+    if(i<0||i===7) return;
+    const P=[[boardHTML(),'A usina'],[flowHTML(),'Fluxograma de 2ª vida'],[HELP.cd+HELP.vis+HELP.iso+HELP.iv+HELP.el,'Ensaios e normas'],[recyHTML(),'Reciclagem'],[roadHTML(),'Estrada do valor'],[lawHTML(),'Legislação'],[refsHTML(),'Referências']][i];
+    await panel(P[0],{title:P[1]});
+  }
+}
+const recyHTML=()=>`<p>A reciclagem é a <b>última opção</b> da hierarquia circular: aplicada quando o módulo já não é seguro ou eficiente para segunda vida.</p><h4>Rotas de processo</h4><ul><li><b>Física/mecânica</b>: desmontagem, trituração, moagem, peneiramento e separação por densidade/ar e eletrostática.</li><li><b>Térmica</b>: delaminação térmica e pirólise para remover o EVA e recuperar a prata.</li><li><b>Química</b>: lixiviação ácida e solventes; recuperação acima de 90% de prata, cobre e silício, porém cara e de escala piloto.</li></ul><h4>Composição típica (c-Si, em massa)</h4><p>~76% vidro · 10% polímeros · 8% alumínio · 5% silício · 1% cobre · &lt;0,1% prata.</p><h4>SunR (Brasil)</h4><p>Fundada em 2020, primeira recicladora da América Latina com tecnologia nacional: separação mecânica em contêiner móvel de 40 pés, sem químicos, com recuperação de até 95% dos materiais; unidades em SP e MG.</p><p class="ref">Oliveira (2023); Pivatto (2026); Chowdhury et al. (2020); IRENA (2016).</p>`;
+const roadHTML=()=>`<p>Estudo com 38 entrevistas (Europa, Austrália, Brasil e EUA) com empresas, governo, ONGs e pesquisa mostra que o valor residual pode se perder em cada transição:</p><ol><li><b>Liberação</b> — decisões de descomissionamento, propriedade e responsabilidade, logística e tempo.</li><li><b>Qualificação</b> — testes e inspeção, confiança e documentação, custo × valor.</li><li><b>Alocação</b> — reuso × reciclagem, critérios de decisão, incentivos.</li><li><b>Conversão operacional</b> — processo e capacidade, redução de custo por escala, mão de obra e infraestrutura.</li><li><b>Absorção a jusante</b> — demanda por módulos de segunda vida e especificações para materiais reciclados.</li></ol><div class="ok">O que deve mudar: descomissionamento rastreável; qualificação confiável (ex.: IEC PAS 63525); conectar as rotas à absorção no mercado.</div><p class="ref">Pivatto, M.; Peters, I. M.; Rüther, R. Why residual value does not always become circular value (pôster). Fotovoltaica/UFSC · Forschungszentrum Jülich.</p>`;
+const lawHTML=()=>`<ul><li><b>Brasil — Lei nº 12.305/2010 (PNRS)</b>: responsabilidade compartilhada pelo ciclo de vida, logística reversa e destinação ambientalmente adequada.</li><li><b>Brasil — Resolução CONAMA nº 401/2008</b> (citada por Oliveira, 2023, no contexto de resíduos).</li><li><b>União Europeia — Diretiva WEEE</b>: responsabilidade estendida do produtor, com coleta e processamento de módulos.</li></ul><p class="ref">Conforme compilado em Oliveira (2023) e Pivatto (2026). Consulte sempre o texto legal vigente.</p>`;
+const refsHTML=()=>`<ul class="ref" style="font-weight:600">
+<li>PIVATTO, M. <i>Economia Circular: desenvolvimento de um fluxograma de apoio à decisão para a reutilização de módulos solares fotovoltaicos (segunda vida)</i>. Dissertação (Mestrado) — PósARQ/UFSC, Florianópolis, 2026.</li>
+<li>PIVATTO, M.; VIDOTTO, L.; PEREIRA, F. O. R.; RÜTHER, R. Circular solar economy: PV modules decision-making framework for reuse. <i>Journal of Cleaner Production</i>, 493, 144941, 2025.</li>
+<li>PIVATTO, M.; PETERS, I. M.; RÜTHER, R. <i>Why residual value does not always become circular value</i> — a multi-stakeholder analysis of PV reuse and recycling (pôster).</li>
+<li>OLIVEIRA, L. M. A. <i>Estudo e caracterização química de resíduos fotovoltaicos obtidos por separação mecânica</i>. Dissertação (Mestrado) — UFPE, Recife, 2023.</li>
+<li>CHOWDHURY, M. S. et al. 2020 (processos de reciclagem de materiais fotovoltaicos — Fig. 20 em Oliveira, 2023).</li>
+<li>IRENA. <i>End-of-life management: solar photovoltaic panels</i>, 2016.</li>
+<li>NEOFEED. Empresa brasileira quer capturar as placas de energia solar que viram lixo, 2023.</li>
+<li>Capacitação Economia Circular Aplicada à Energia Solar — Bloco Presencial, Aula Prática (M. Pivatto, 2026); fichas "Teste de módulos fotovoltaicos", "Triagem de módulos FV para segunda vida" e "Mapa da usina fotovoltaica" — SouCircular.</li>
+<li>Normas: IEC 61215-2 (MQT 03 e MQT 15); IEC 62446-1; IEC 60904-1; IEC 60891; IEC TS 60904-13.</li>
+<li>BRASIL. Lei nº 12.305/2010 — Política Nacional de Resíduos Sólidos.</li></ul>
+<p>Fabricante, modelo e preços usados no jogo são fictícios. Personagens e arte do jogo são originais.</p>`;
+
+/* =====================================================================
+   TÍTULO E INICIALIZAÇÃO
+   ===================================================================== */
+let TITLE=null;
+function showTitle(){ hideDlg(); scene='title'; if(BINFO) BINFO.style.display='none'; updateHud();
+  if(!TITLE||!TITLE.isConnected){ TITLE=el('div','title'); TITLE.innerHTML=`<div class="logo">GUARDIÃO<br>SOLAR</div><div class="sub">ECONOMIA CIRCULAR FOTOVOLTAICA</div><div class="press">APERTE START</div><img class="ifsp" alt="IFSP Câmpus Boituva" src="${$('#brand img').src}">`; UI.appendChild(TITLE); }
+  TITLE.style.display=''; TITLE.querySelector('.press').style.display='';
+  titleHook=b=>{ if(b==='start'||b==='a') titleMenu(); };
+}
+function hideTitle(){ if(TITLE) TITLE.style.display='none'; titleHook=null; }
+async function titleMenu(){
+  if(modals.length) return; titleHook=null; TITLE.querySelector('.press').style.display='none'; SFX.ok();
+  const sv=loadGame(); if(sv&&sv.opts) Object.assign(G.opts,sv.opts);
+  const opts=['NOVO JOGO',sv?`CONTINUAR (Dia ${sv.chapter})`:'CONTINUAR','ESCOLHER EVENTO','COMO JOGAR','REFERÊNCIAS'];
+  const i=await choose(opts,{disabled:[false,!sv,false,false,false],cancel:true});
+  if(i===0){ G.stats={sva:0,svb:0,r:0,man:0,nq:0,kg:0,money:0,pts:0,stolen:0,cinza:0}; G.badges=[]; G.recycleDone=false; return startChapter(1); }
+  if(i===1&&sv){ G.stats=sv.stats; G.badges=sv.badges||[]; G.recycleDone=!!sv.recycleDone; return startChapter(sv.chapter||1); }
+  if(i===2){ const j=await choose([1,2,3,4].map(n=>`Dia ${n} · ${CH[n].title}`),{title:'EVENTO'}); if(j>=0){ G.stats={sva:0,svb:0,r:0,man:0,nq:0,kg:0,money:0,pts:0,stolen:0,cinza:0}; G.badges=[]; return startChapter(j+1);} }
+  if(i===3) await panel(`<h4>Controles</h4><table><tr><th>Botão</th><th>Teclado</th><th>Função</th></tr><tr><td>Direcional</td><td><span class="k">↑↓←→</span> ou <span class="k">W A S D</span></td><td>Andar / mover cursor</td></tr><tr><td>A</td><td><span class="k">Z</span> <span class="k">Espaço</span></td><td>Interagir, confirmar, avançar texto</td></tr><tr><td>B</td><td><span class="k">X</span> <span class="k">Esc</span></td><td>Voltar; segure para correr</td></tr><tr><td>START</td><td><span class="k">Enter</span></td><td>Menu</td></tr><tr><td>SELECT</td><td><span class="k">Shift</span></td><td>Mostrar/ocultar objetivo</td></tr></table><p>No celular, toque nos botões. Também dá para tocar direto nas opções e nas caixas de texto. ⛶ ativa a tela cheia.</p>
+    <h4>Como funciona</h4><p>Cada dia tem rotinas de O&M (supervisório, capina e ronda noturna) e um evento: tempestade, ponto quente, pedras na roçagem ou furto.</p><p><b>Ação 1:</b> inspeção visual dos danificados → <b>Ciclo de Reciclagem</b> (estrada do valor residual + SunR).<br><b>Ação 2:</b> avaliação dos demais módulos da string → <b>Ciclo de avaliação para segunda vida</b>.</p><p>Você pode entrar ou pular cada ciclo, e executar ou pular cada teste. Pular tem consequências!</p><p>Na bancada: <b>EXECUTAR</b>, <b>PULAR</b>, <b>FICHA</b> (dados coletados) e <b>AJUDA</b> (procedimento e critério).</p>`,{title:'Como jogar'});
+  if(i===4) await panel(refsHTML(),{title:'Referências'});
+  showTitle();
+}
+function boot(){ layout(); showTitle(); requestAnimationFrame(frame); }
+boot();
+
+</script>
+</body>
+</html>
