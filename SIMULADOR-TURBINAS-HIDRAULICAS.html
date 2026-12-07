@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HidroLab 3D — IFSP Boituva</title>
+<style>
+:root{
+ --green:#237b34;--dark:#164d26;--red:#c93432;
+ --bg:#f2f5f2;--ink:#223d2c;--line:#d6e2d8;
+ --soft:#eaf3ec
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--ink);
+ font:15px/1.5 system-ui,sans-serif
+}
+header{
+ background:var(--dark);color:white;padding:20px 4vw;
+ display:flex;justify-content:space-between;align-items:center;gap:16px
+}
+header small{color:#cce6d2}
+h1{margin:0;font-size:clamp(25px,4vw,36px)}
+h2{font-size:19px;margin:0 0 10px}
+h3{font-size:16px;margin:0 0 8px}
+.badge{
+ border:1px solid #80ab89;border-radius:20px;
+ padding:5px 12px;white-space:nowrap
+}
+main{max-width:1600px;margin:auto;padding:18px}
+.layout{display:grid;grid-template-columns:280px 1fr;gap:18px}
+.card{
+ background:white;border:1px solid var(--line);
+ border-radius:14px;padding:17px;margin-bottom:15px
+}
+label{display:block;margin:13px 0 5px;font-size:14px;font-weight:650}
+select,input,button{font:inherit}
+select{
+ width:100%;padding:9px;border:1px solid #b9ccbf;
+ border-radius:8px;background:white;color:var(--ink)
+}
+input[type=range]{width:100%;accent-color:var(--green)}
+input[type=checkbox]{accent-color:var(--green)}
+button{
+ padding:9px 12px;background:white;color:var(--ink);
+ border:1px solid var(--line);border-radius:8px;cursor:pointer
+}
+button:hover{background:var(--soft)}
+button.primary{background:var(--green);color:white}
+button:focus-visible,input:focus-visible,select:focus-visible{
+ outline:3px solid #d3aa38;outline-offset:3px
+}
+.actions{display:flex;flex-wrap:wrap;gap:7px}
+.check{display:flex;align-items:center;gap:8px;font-weight:400}
+.viewer{
+ position:relative;height:590px;background:#edf3f5;
+ border:1px solid var(--line);border-radius:14px;overflow:hidden
+}
+.viewer canvas{display:block;width:100%;height:100%;touch-action:none}
+#loading{
+ position:absolute;inset:0;display:grid;place-items:center;
+ background:#edf3f5;padding:30px;text-align:center;z-index:2
+}
+.topbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+ margin-bottom:12px}
+.help{font-size:13px;color:#5e7165;margin:8px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{padding:14px;background:var(--soft);border-radius:10px}
+.stat small{display:block}
+.stat strong{font-size:clamp(19px,2.3vw,27px)}
+.note{
+ background:var(--soft);padding:12px;border-radius:7px;
+ border-left:4px solid var(--green)
+}
+small,.muted{color:#5e7165}
+p{margin:7px 0 12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px}
+details{margin:12px 0}
+summary{cursor:pointer;font-weight:650}
+a{color:var(--green)}
+footer{text-align:center;padding:20px;font-size:13px;color:#5e7165}
+@media(max-width:1000px){
+ .layout{grid-template-columns:245px 1fr}
+ .viewer{height:530px}
+}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr}
+ .viewer{height:470px}
+ main{padding:10px}
+ header{padding:16px}
+ .badge{display:none}
+ .stats{grid-template-columns:1fr}
+}
+</style>
+
+<script type="importmap">
+{
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+ }
+}
+</script>
+</head>
+<body>
+<header>
+ <div>
+  <small>ENERGIAS RENOVÁVEIS · CORES INSPIRADAS NO IFSP BOITUVA</small>
+  <h1>HidroLab 3D</h1>
+  <div>Observe a água, o rotor e a geração de eletricidade</div>
+ </div>
+ <span class="badge">Laboratório didático</span>
+</header>
+
+<main>
+<div class="layout">
+<aside>
+ <div class="card">
+  <h2>Configurar o conjunto</h2>
+
+  <label for="example">Exemplo</label>
+  <select id="example">
+   <option value="free">Laboratório livre</option>
+   <option value="serra">Serra da Mesa · Francis</option>
+   <option value="jirau">Jirau · Bulbo</option>
+  </select>
+  <p id="reference" class="help"></p>
+
+  <label for="type">Turbina / máquina hidráulica</label>
+  <select id="type">
+   <option value="pelton">Pelton</option>
+   <option value="francis">Francis</option>
+   <option value="kaplan">Kaplan</option>
+   <option value="propeller">Hélice de pás fixas</option>
+   <option value="bulb">Bulbo</option>
+   <option value="turgo">Turgo</option>
+   <option value="cross">Michell–Banki</option>
+   <option value="screw">Parafuso de Arquimedes</option>
+   <option value="kinetic">Hidrocinética</option>
+  </select>
+
+  <label for="gen">Gerador</label>
+  <select id="gen">
+   <option value="sync">Síncrono com excitação</option>
+   <option value="pm">Síncrono de ímãs permanentes</option>
+   <option value="ind">Indução / assíncrono</option>
+  </select>
+
+  <label class="check">
+   <input type="checkbox" id="excitation" checked>
+   <span id="excitationLabel">Excitação ligada</span>
+  </label>
+
+  <label for="gate">
+   <span id="gateLabel">Admissão da água</span>:
+   <output id="gateValue"></output>
+  </label>
+  <input id="gate" type="range" min="0" max="100" value="70">
+
+  <div id="hydraulicControls">
+   <label for="head">Queda líquida: <output id="headValue"></output></label>
+   <input id="head" type="range" min="1" max="500" value="250">
+   <label for="flow">Vazão máxima: <output id="flowValue"></output></label>
+   <input id="flow" type="range" min="0.1" max="10" step="0.1" value="3">
+  </div>
+
+  <div id="kineticControls" hidden>
+   <label for="velocity">Velocidade da água: <output id="velocityValue"></output></label>
+   <input id="velocity" type="range" min="0" max="4" step="0.1" value="2">
+   <label for="area">Área varrida: <output id="areaValue"></output></label>
+   <input id="area" type="range" min="1" max="50" value="10">
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Observar por dentro</h2>
+  <label for="opacity">Visibilidade da carcaça</label>
+  <input id="opacity" type="range" min="0" max="45" value="12">
+
+  <label class="check"><input id="water" type="checkbox" checked>
+   Mostrar partículas de água</label>
+  <label class="check"><input id="labels" type="checkbox" checked>
+   Mostrar nomes</label>
+
+  <label for="speed">Velocidade da animação</label>
+  <select id="speed">
+   <option value="0.25">¼ · muito lenta</option>
+   <option value="0.5">½ · lenta</option>
+   <option value="1" selected>Normal didática</option>
+  </select>
+
+  <div class="actions" style="margin-top:15px">
+   <button id="play" class="primary">Pausar</button>
+   <button id="step">Um quadro</button>
+   <button id="stop">Fechar água</button>
+  </div>
+ </div>
+</aside>
+
+<div>
+ <div class="card">
+  <div class="topbar">
+   <div><h2 id="title">Turbina Pelton</h2>
+    <small>Modelo volumétrico em perspectiva</small></div>
+   <div class="actions">
+    <button id="iso">Isométrica</button>
+    <button id="front">Lateral</button>
+    <button id="top">Superior</button>
+   </div>
+  </div>
+
+  <div id="viewer" class="viewer" role="img"
+   aria-label="Modelo 3D interativo do conjunto turbina, eixo e gerador">
+   <div id="loading">
+    Carregando visualização 3D…
+    É necessária conexão com a internet e suporte a WebGL.
+   </div>
+  </div>
+
+  <p class="help">
+   Arraste para girar • use a roda do mouse ou dois dedos para aproximar.
+   Os botões abaixo também permitem inspecionar os componentes.
+  </p>
+  <div class="actions">
+   <button data-focus="rotor">Inspecionar rotor</button>
+   <button data-focus="shaft">Inspecionar eixo</button>
+   <button data-focus="generator">Inspecionar gerador</button>
+  </div>
+
+  <div class="stats">
+   <div class="stat"><small>Potência elétrica</small><strong id="power"></strong></div>
+   <div class="stat"><small>Rotação em regime</small><strong id="rpm"></strong></div>
+   <div class="stat"><small id="thirdLabel">Vazão utilizada</small><strong id="third"></strong></div>
+  </div>
+
+  <p id="status" class="note" role="status" aria-live="polite"></p>
+  <div class="legend">
+   <span><i class="dot" style="background:#168ce3"></i>Água</span>
+   <span><i class="dot" style="background:#279347"></i>Rotor hidráulico</span>
+   <span><i class="dot" style="background:#aab8c2"></i>Eixo</span>
+   <span><i class="dot" style="background:#bd7439"></i>Bobinas</span>
+   <span><i class="dot" style="background:#e7c74e"></i>Transferência de energia</span>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Como este conjunto funciona</h2>
+  <p id="description"></p>
+  <p id="genDescription"></p>
+  <p id="inspection" class="note">
+   Selecione um componente para aproximar a câmera e ler sua função.
+  </p>
+
+  <details>
+   <summary>Experimentos sugeridos</summary>
+   <ol>
+    <li>Selecione Pelton e reduza a visibilidade da carcaça:
+     observe as conchas duplas recebendo o jato tangencial.</li>
+    <li>Selecione Francis: acompanhe a água pela voluta,
+     passando para o interior do rotor e depois para a saída axial.</li>
+    <li>Selecione Kaplan e observe as pás em perspectiva.
+     Compare com a configuração horizontal do bulbo.</li>
+    <li>Selecione Michell–Banki: observe as duas passagens da água
+     pela região das pás.</li>
+    <li>Aumente a admissão mantendo a queda:
+     compare o aumento de potência com a rotação regulada.</li>
+    <li>Troque o gerador e inspecione as diferenças entre
+     rotor bobinado, ímãs e gaiola de indução.</li>
+   </ol>
+  </details>
+
+  <details>
+   <summary>Hipóteses e limites do modelo</summary>
+   <p>Geometrias e trajetórias de água são esquemáticas. Não são desenhos
+    de fabricação, simulações de dinâmica dos fluidos ou resultados de
+    ensaio de turbinas. As partículas ilustram o percurso médio.</p>
+   <p>O movimento aparece em câmera lenta, aproximadamente 60 vezes
+    abaixo da rotação indicada, antes do ajuste adicional de velocidade.
+    A admissão altera a potência; a regulação de velocidade é idealizada.</p>
+   <p>Adota-se gerador didático de oito polos, rede de 60 Hz e
+    acoplamento direto. No síncrono, n = 120f/p = 900 rpm.
+    No gerador de indução, adota-se escorregamento de −2%, resultando
+    em 918 rpm. Esses valores não representam as máquinas das usinas reais.</p>
+   <p>Geração com queda: P = ρgQHηtηg.
+    Hidrocinética: P = ½ρAv³Cpηg, com Cp = 0,35.
+    Adota-se ρ = 1.000 kg/m³ e g = 9,81 m/s².</p>
+   <p>Não se calculam cavitação, partida, inércia, sincronização,
+    excitação dinâmica ou curvas reais de rendimento.
+    A ausência de excitação/magnetização anula a potência elétrica
+    neste modelo idealizado.</p>
+   <p>Serra da Mesa é referência de usina com unidades Francis;
+    Jirau, de unidades bulbo. Limites por unidade: 425 MW e 75 MW,
+    respectivamente. Queda, vazão, geometria, polos e rendimentos
+    usados aqui são didáticos.</p>
+   <p>As demais máquinas são exemplos genéricos. A seleção de gerador
+    não constitui dimensionamento nem comprova compatibilidade
+    com o aproveitamento escolhido.</p>
+   <p>A validação com os materiais anexados da aula permanece pendente.</p>
+   <ul>
+    <li><a href="https://www.furnas.com.br/serradamesa"
+      target="_blank" rel="noopener">Furnas — Serra da Mesa</a></li>
+    <li><a href="https://www.jirauenergia.com.br/conheca-a-uhe/"
+      target="_blank" rel="noopener">Jirau Energia</a></li>
+    <li><a href="https://www.energy.gov/cmei/water/types-hydropower-turbines"
+      target="_blank" rel="noopener">Department of Energy — Turbinas</a></li>
+    <li><a href="https://www.andritz.com/products-en/metris/hydrogenerators"
+      target="_blank" rel="noopener">ANDRITZ — Geradores</a></li>
+   </ul>
+  </details>
+ </div>
+</div>
+</div>
+</main>
+<footer>HidroLab 3D · representação didática · cores inspiradas no IFSP</footer>
+
+<script>
+window.hidroReady=false;
+setTimeout(()=>{
+ if(!window.hidroReady){
+  document.getElementById("loading").textContent=
+   "A visualização não carregou. Verifique a conexão com a internet, "+
+   "o acesso a cdn.jsdelivr.net e o suporte a WebGL do navegador.";
+ }
+},18000);
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>n.toLocaleString("pt-BR",{
+ maximumFractionDigits:d,minimumFractionDigits:d
+});
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+const data={
+ pelton:{
+  name:"Pelton",h:250,q:3,max:10,eta:.90,
+  text:"Um jato tangencial atinge as conchas duplas. A água se divide e é desviada, transferindo quantidade de movimento ao rotor."
+ },
+ francis:{
+  name:"Francis",h:100,q:50,max:600,eta:.91,
+  text:"A voluta distribui a água ao redor do rotor. O escoamento entra predominantemente de forma radial e sai axialmente. As pás curvas fazem a conversão hidráulica em torque."
+ },
+ kaplan:{
+  name:"Kaplan",h:20,q:40,max:200,eta:.90,
+  text:"O fluxo atravessa o rotor axialmente. As pás possuem geometria semelhante à de uma hélice. Numa Kaplan real, o passo pode ser ajustado; esta versão não calcula essa regulação."
+ },
+ propeller:{
+  name:"Hélice de pás fixas",h:10,q:20,max:100,eta:.86,
+  text:"A água atravessa um rotor axial com pás fixas. A animação permite comparar sua construção com a Kaplan."
+ },
+ bulb:{
+  name:"Bulbo",h:15,q:100,max:700,eta:.90,
+  text:"A turbina axial e o gerador compartilham um eixo horizontal. O gerador fica em um alojamento estanque dentro do escoamento, mostrado com transparência."
+ },
+ turgo:{
+  name:"Turgo",h:80,q:3,max:10,eta:.85,
+  text:"O jato chega obliquamente ao rotor e atravessa sua região de pás. Observe a diferença em relação ao ataque tangencial e às conchas duplas da Pelton."
+ },
+ cross:{
+  name:"Michell–Banki",h:20,q:3,max:15,eta:.80,
+  text:"A água passa pela periferia do rotor, cruza seu interior e atravessa novamente a região das pás. O rotor tem formato cilíndrico."
+ },
+ screw:{
+  name:"Parafuso de Arquimedes",h:3,q:3,max:10,eta:.75,
+  text:"A água desce entre as superfícies helicoidais e movimenta o eixo. A máquina aparece inclinada, com a calha transparente para permitir observar o movimento."
+ },
+ kinetic:{
+  name:"Hidrocinética",h:1,q:1,max:10,eta:1,
+  text:"A corrente fornece energia cinética ao rotor. Não há necessidade de representar uma queda hidráulica concentrada. A potência depende da área varrida e do cubo da velocidade."
+ }
+};
+
+let scene,camera,renderer,controls;
+let assembly,rotor,genRotor,generatorGroup,shaft;
+let shells=[],labels=[],streams=[],electricalStreams=[];
+let angle=0,time=0,last=0,state={};
+let running=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+let genFieldMaterials=[];
+
+const mat=(color,extra={})=>new THREE.MeshStandardMaterial({
+ color,roughness:.38,metalness:.30,side:THREE.DoubleSide,...extra
+});
+const green=mat(0x279347);
+const metal=mat(0xaab8c2,{metalness:.75,roughness:.23});
+const copper=mat(0xbd7439,{metalness:.65});
+const waterMat=new THREE.MeshBasicMaterial({color:0x168ce3});
+const energyMat=new THREE.MeshBasicMaterial({color:0xf0ca43});
+
+function mesh(parent,geometry,material,x=0,y=0,z=0){
+ const m=new THREE.Mesh(geometry,material);
+ m.position.set(x,y,z);parent.add(m);return m;
+}
+function shell(parent,geometry,x=0,y=0,z=0){
+ const m=mesh(parent,geometry,mat(0x82a6b9,{
+  transparent:true,opacity:.12,depthWrite:false,metalness:.05
+ }),x,y,z);
+ m.renderOrder=2;shells.push(m);return m;
+}
+function cylinder(parent,r,h,x=0,y=0,z=0,material=metal){
+ return mesh(parent,new THREE.CylinderGeometry(r,r,h,40),material,x,y,z);
+}
+function ring(parent,r,t,y,material=metal){
+ const m=mesh(parent,new THREE.TorusGeometry(r,t,10,64),material,0,y,0);
+ m.rotation.x=Math.PI/2;return m;
+}
+function curve(points){
+ return new THREE.CatmullRomCurve3(points.map(p=>V(...p)));
+}
+function tube(parent,c,r,material){
+ return mesh(parent,new THREE.TubeGeometry(c,70,r,8,false),material);
+}
+function surface(fn,nu=20,nv=14){
+ const positions=[],indices=[];
+ for(let i=0;i<=nu;i++){
+  for(let j=0;j<=nv;j++){
+   const p=fn(i/nu,j/nv);positions.push(...p);
+  }
+ }
+ for(let i=0;i<nu;i++){
+  for(let j=0;j<nv;j++){
+   const a=i*(nv+1)+j,b=a+nv+1;
+   indices.push(a,b,a+1,b,b+1,a+1);
+  }
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+ g.setIndex(indices);g.computeVertexNormals();return g;
+}
+function makeLabel(parent,value,x,y,z){
+ const canvas=document.createElement("canvas");
+ canvas.width=640;canvas.height=120;
+ const ctx=canvas.getContext("2d");
+ ctx.fillStyle="rgba(255,255,255,.92)";
+ ctx.fillRect(0,0,640,120);
+ ctx.fillStyle="#203b2a";ctx.font="bold 36px system-ui";
+ ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.fillText(value,320,60);
+ const texture=new THREE.CanvasTexture(canvas);
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({
+  map:texture,depthTest:false,transparent:true
+ }));
+ sprite.position.set(x,y,z);sprite.scale.set(2.25,.42,1);
+ sprite.renderOrder=5;parent.add(sprite);labels.push(sprite);
+ return sprite;
+}
+function stream(parent,c,count=20,electric=false){
+ const lineMaterial=new THREE.LineBasicMaterial({
+  color:electric?0xddb332:0x63b4e3,
+  transparent:true,opacity:electric?.6:.32
+ });
+ const line=new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(c.getPoints(90)),lineMaterial
+ );
+ parent.add(line);
+ const particles=[];
+ const geometry=new THREE.SphereGeometry(electric?.045:.055,7,5);
+ for(let i=0;i<count;i++){
+  particles.push(mesh(parent,geometry,electric?energyMat:waterMat));
+ }
+ const entry={curve:c,particles,line,electric};
+ (electric?electricalStreams:streams).push(entry);
+}
+function clearAssembly(){
+ if(!assembly)return;
+ scene.remove(assembly);
+ const geometries=new Set(),materials=new Set(),textures=new Set();
+ assembly.traverse(o=>{
+  if(o.geometry)geometries.add(o.geometry);
+  if(o.material){
+   const list=Array.isArray(o.material)?o.material:[o.material];
+   list.forEach(m=>{
+    if(![green,metal,copper,waterMat,energyMat].includes(m)){
+     materials.add(m);if(m.map)textures.add(m.map);
+    }
+   });
+  }
+ });
+ geometries.forEach(g=>g.dispose());
+ materials.forEach(m=>m.dispose());
+ textures.forEach(t=>t.dispose());
+}
+function build(){
+ clearAssembly();
+ shells=[];labels=[];streams=[];electricalStreams=[];genFieldMaterials=[];
+ assembly=new THREE.Group();scene.add(assembly);
+ rotor=new THREE.Group();assembly.add(rotor);
+ const type=$("type").value;
+ const info=data[type];
+
+ if(["bulb","cross","kinetic"].includes(type)){
+  assembly.rotation.z=-Math.PI/2;
+ }else if(type==="screw"){
+  assembly.rotation.z=-Math.PI/3;
+ }
+
+ // Eixo comum: rotor hidráulico e rotor elétrico.
+ shaft=cylinder(assembly,.10,3.7,0,1.55,0);
+ shaft.userData.description="Eixo de transmissão";
+ cylinder(rotor,.24,.65);
+
+ if(type==="pelton"||type==="turgo"){
+  cylinder(rotor,.78,.12);
+  const count=type==="pelton"?18:16;
+  for(let k=0;k<count;k++){
+   const bucket=new THREE.Group();
+   const a=k*2*Math.PI/count;
+   bucket.position.set(1.12*Math.sin(a),0,1.12*Math.cos(a));
+   bucket.rotation.y=a;
+   rotor.add(bucket);
+   if(type==="pelton"){
+    // Duas superfícies côncavas por concha.
+    for(const side of [-1,1]){
+     const g=surface((u,v)=>{
+      const r=u,phi=v*Math.PI*2;
+      return [
+       .24*(1-r*r),
+       side*.16+.15*r*Math.sin(phi),
+       .22*r*Math.cos(phi)
+      ];
+     },12,24);
+     mesh(bucket,g,green);
+    }
+   }else{
+    mesh(bucket,surface((u,v)=>[
+     .15*Math.sin(u*Math.PI),
+     (v-.5)*.43+u*.20,
+     (u-.5)*.42
+    ]),green);
+   }
+  }
+  const casing=shell(assembly,
+   new THREE.CylinderGeometry(1.52,1.52,.85,64,1,true));
+  casing.position.y=0;
+
+  if(type==="pelton"){
+   const nozzle=cylinder(assembly,.13,.8,-3.0,0,1.12);
+   nozzle.rotation.z=Math.PI/2;
+   for(const sign of [-1,1]){
+    stream(assembly,curve([
+     [-3.6,0,1.12],[-1.7,0,1.12],[0,0,1.12],
+     [-.30,sign*.28,1.33],[-1.15,sign*.5-.45,1.5],
+     [-1.9,-1.55,1.6]
+    ]),24);
+   }
+   makeLabel(assembly,"Jato tangencial",-2.8,.65,1.12);
+  }else{
+   stream(assembly,curve([
+    [-3.3,.9,1.1],[-1.5,.5,1.05],[0,0,1.05],
+    [1,-.6,1.1],[2.1,-1.6,1.2]
+   ]),30);
+   makeLabel(assembly,"Jato oblíquo",-2.2,1.3,1.1);
+  }
+ }else if(type==="francis"){
+  // Pás curvas: entrada externa e saída próxima ao eixo.
+  for(let k=0;k<13;k++){
+   const g=surface((u,v)=>{
+    const r=.38+.87*u,a=k*2*Math.PI/13+u*.8;
+    return [
+     r*Math.cos(a),
+     -.35+.50*u+(v-.5)*(.52+.10*u),
+     r*Math.sin(a)
+    ];
+   });
+   mesh(rotor,g,green);
+  }
+  ring(rotor,1.22,.07,.28);
+  ring(rotor,.43,.07,-.58);
+
+  const volute=[];
+  for(let i=0;i<=70;i++){
+   const a=i/70*Math.PI*1.85;
+   const r=1.8-.18*i/70;
+   volute.push([r*Math.cos(a),.15,r*Math.sin(a)]);
+  }
+  const voluteMesh=tube(assembly,curve(volute),.23,mat(0x8db4c9,{
+   transparent:true,opacity:.12,depthWrite:false
+  }));
+  shells.push(voluteMesh);
+  shell(assembly,new THREE.CylinderGeometry(.62,.92,1.45,48,1,true),0,-1.3,0);
+
+  for(let k=0;k<8;k++){
+   const a=k*Math.PI/4;
+   const c=curve([
+    [2.15*Math.cos(a),.15,2.15*Math.sin(a)],
+    [1.7*Math.cos(a+.4),.15,1.7*Math.sin(a+.4)],
+    [1.22*Math.cos(a+.7),.08,1.22*Math.sin(a+.7)],
+    [.55*Math.cos(a+1),-.25,.55*Math.sin(a+1)],
+    [.28*Math.cos(a+1),-.85,.28*Math.sin(a+1)],
+    [.48*Math.cos(a+1),-2.1,.48*Math.sin(a+1)]
+   ]);
+   stream(assembly,c,13);
+  }
+  for(let k=0;k<16;k++){
+   const a=k*Math.PI/8;
+   const vane=mesh(assembly,new THREE.BoxGeometry(.07,.38,.25),
+    metal,1.48*Math.cos(a),.16,1.48*Math.sin(a));
+   vane.rotation.y=-a+.3;
+  }
+  makeLabel(assembly,"Voluta / distribuição",-2.1,.8,0);
+  makeLabel(assembly,"Saída axial",0,-2.25,0);
+ }else if(type==="cross"){
+  // Tambor com pás periféricas e interior aberto.
+  ring(rotor,1.12,.075,-.55);
+  ring(rotor,1.12,.075,.55);
+  for(let k=0;k<26;k++){
+   const a=k*Math.PI*2/26;
+   mesh(rotor,surface((u,v)=>{
+    const angle=a+(u-.5)*.18;
+    const r=.90+.22*Math.sin(u*Math.PI);
+    return [r*Math.cos(angle),(v-.5)*1.1,r*Math.sin(angle)];
+   }),green);
+  }
+  shell(assembly,new THREE.CylinderGeometry(1.36,1.36,1.45,48,1,true));
+  for(const y of [-.38,0,.38]){
+   stream(assembly,curve([
+    [-2.6,y,1.3],[-1.15,y,.75],[-.65,y,.28],
+    [.3,y,-.25],[.92,y,-.58],[2,y,-1.4]
+   ]),26);
+  }
+  makeLabel(assembly,"Duas passagens pela região das pás",-1.6,.85,1.5);
+ }else if(type==="screw"){
+  cylinder(rotor,.21,2.9,0,-.45,0);
+  for(let k=0;k<3;k++){
+   mesh(rotor,surface((u,v)=>{
+    const a=u*Math.PI*5+k*2*Math.PI/3;
+    const r=.22+v*.75;
+    return [r*Math.cos(a),1-u*2.9,r*Math.sin(a)];
+   },90,8),green);
+  }
+  shell(assembly,new THREE.CylinderGeometry(1.08,1.08,3.1,48,1,true),0,-.45,0);
+  for(let k=0;k<3;k++){
+   const points=[];
+   for(let i=0;i<=60;i++){
+    const u=i/60,a=u*Math.PI*5+k*2*Math.PI/3;
+    points.push([.80*Math.cos(a),1.1-u*3.1,.80*Math.sin(a)]);
+   }
+   stream(assembly,curve(points),23);
+  }
+  makeLabel(assembly,"Superfícies helicoidais",-1.55,-.8,0);
+ }else{
+  // Rotor axial em perspectiva: pás com torção.
+  const count=type==="propeller"?4:5;
+  for(let k=0;k<count;k++){
+   mesh(rotor,surface((u,v)=>{
+    const r=.23+u*1.02;
+    const a=k*2*Math.PI/count+(v-.5)*(.9-.45*u);
+    const y=(v-.5)*(.62-.23*u);
+    return [r*Math.cos(a),y,r*Math.sin(a)];
+   }),green);
+  }
+  const hub=mesh(rotor,new THREE.SphereGeometry(.32,24,16),metal);
+  hub.scale.y=1.65;
+  shell(assembly,new THREE.CylinderGeometry(1.45,1.45,3.3,64,1,true),0,-.15,0);
+  for(let k=0;k<8;k++){
+   const a=k*Math.PI/4,r=.83;
+   const points=type==="bulb"?[
+    [r*Math.cos(a),4.35,r*Math.sin(a)],
+    [1.25*Math.cos(a),3.3,1.25*Math.sin(a)],
+    [1.20*Math.cos(a),2.1,1.20*Math.sin(a)],
+    [r*Math.cos(a),.65,r*Math.sin(a)],
+    [r*Math.cos(a+.25),-.35,r*Math.sin(a+.25)],
+    [r*Math.cos(a+.4),-2,r*Math.sin(a+.4)]
+   ]:[
+    [r*Math.cos(a),1.55,r*Math.sin(a)],
+    [r*Math.cos(a),.6,r*Math.sin(a)],
+    [r*Math.cos(a+.22),-.4,r*Math.sin(a+.22)],
+    [r*Math.cos(a+.4),-2,r*Math.sin(a+.4)]
+   ];
+   stream(assembly,curve(points),15);
+  }
+  makeLabel(assembly,"Escoamento axial",-1.7,.7,0);
+ }
+
+ makeLabel(assembly,"Rotor hidráulico",1.8,-.65,0);
+ makeLabel(assembly,"Eixo acoplado",.9,1.65,0);
+ buildGenerator();
+ applyAppearance();
+ $("title").textContent=info.name+" — conjunto 3D";
+ $("description").textContent=info.text;
+ $("inspection").textContent=
+  "Selecione um componente para aproximar a câmera e ler sua função.";
+ update();
+ resetCamera();
+}
+
+function buildGenerator(){
+ const kind=$("gen").value;
+ generatorGroup=new THREE.Group();
+ generatorGroup.position.y=3.1;
+ assembly.add(generatorGroup);
+ genRotor=new THREE.Group();
+ generatorGroup.add(genRotor);
+ cylinder(genRotor,.42,1.05);
+ genFieldMaterials=[];
+
+ if(kind==="ind"){
+  cylinder(genRotor,.58,.90);
+  for(let k=0;k<18;k++){
+   const a=k*Math.PI*2/18;
+   cylinder(genRotor,.035,.97,.59*Math.cos(a),0,.59*Math.sin(a),copper);
+  }
+  ring(genRotor,.59,.055,-.49,copper);
+  ring(genRotor,.59,.055,.49,copper);
+ }else{
+  for(let k=0;k<8;k++){
+   const a=k*Math.PI/4;
+   const poleMat=mat(k%2?0x347fb8:0xc93432);
+   genFieldMaterials.push(poleMat);
+   const pole=mesh(genRotor,new THREE.BoxGeometry(.25,.72,.22),
+    poleMat,.55*Math.cos(a),0,.55*Math.sin(a));
+   pole.rotation.y=-a;
+   if(kind==="sync"){
+    for(let j=0;j<4;j++){
+     const winding=mesh(pole,new THREE.TorusGeometry(.15,.017,6,16),copper);
+     winding.rotation.x=Math.PI/2;
+     winding.scale.z=.8;
+     winding.position.y=-.24+j*.16;
+    }
+   }
+  }
+ }
+ // Bobinas fixas, com abertura frontal para facilitar a inspeção.
+ for(let k=0;k<12;k++){
+  const a=k*Math.PI/6;
+  const coil=mesh(generatorGroup,new THREE.BoxGeometry(.19,.85,.25),
+   copper,.88*Math.cos(a),0,.88*Math.sin(a));
+  coil.rotation.y=-a;
+ }
+ ring(generatorGroup,.98,.06,-.65);
+ ring(generatorGroup,.98,.06,.65);
+ shell(generatorGroup,new THREE.CylinderGeometry(1.04,1.04,1.4,64,1,true));
+
+ if($("type").value==="bulb"){
+  const pod=shell(generatorGroup,new THREE.SphereGeometry(1,36,24));
+  pod.scale.set(1.12,1.55,1.12);
+ }
+ makeLabel(assembly,"Gerador: rotor + estator",-1.7,4.0,0);
+
+ const wire=curve([[.9,3.1,0],[1.6,3.1,0],[2.3,3.6,0],[3.2,3.6,0]]);
+ tube(assembly,wire,.025,mat(0xd7b946));
+ stream(assembly,wire,12,true);
+ const box=mesh(assembly,new THREE.BoxGeometry(.65,.7,.55),mat(0xdce9df),3.3,3.6,0);
+ box.userData.description="Saída elétrica";
+ makeLabel(assembly,kind==="pm"?"Conversor → rede":"Saída para a rede",3.0,4.2,0);
+
+ $("excitation").disabled=kind==="pm";
+ $("excitationLabel").textContent=kind==="pm"?"Campo de ímãs permanentes":
+  kind==="ind"?"Magnetização pela rede":"Excitação ligada";
+ $("genDescription").textContent=kind==="pm"?
+  "Ímãs no rotor produzem o campo magnético. O movimento relativo às bobinas fixas induz tensão. A saída é representada com conversor para conexão à rede.":
+  kind==="ind"?
+  "O rotor de gaiola gira acima da velocidade síncrona durante a geração. A magnetização é fornecida pela rede; o modelo adota escorregamento constante de −2%.":
+  "O rotor bobinado recebe excitação em corrente contínua. Seus polos giram dentro das bobinas fixas do estator, induzindo tensões alternadas.";
+}
+
+function applyAppearance(){
+ shells.forEach(m=>{
+  m.material.opacity=+$("opacity").value/100;
+  m.visible=+$("opacity").value>0;
+ });
+ labels.forEach(l=>l.visible=$("labels").checked);
+}
+function update(){
+ const type=$("type").value,d=data[type],kind=$("gen").value;
+ const kinetic=type==="kinetic";
+ const gate=+$("gate").value/100;
+ const h=+$("head").value,q=+$("flow").value*gate;
+ const v=+$("velocity").value,A=+$("area").value;
+ const etaG=kind==="ind"?.93:.96;
+ const field=kind==="pm"||$("excitation").checked;
+ const raw=kinetic?.5*1000*A*v**3*.35*etaG*gate/1e6:
+  .00981*q*h*d.eta*etaG;
+ const limit=$("example").value==="serra"?425:
+  $("example").value==="jirau"?75:Infinity;
+ const active=gate>0&&(!kinetic||v>0);
+ state={
+  kinetic,gate,field,active,
+  power:field?Math.min(raw,limit):0,
+  rpm:active?(kind==="ind"?918:900):0,
+  flow:field&&raw>limit?q*limit/raw:q,
+  limited:field&&raw>limit
+ };
+ $("hydraulicControls").hidden=kinetic;
+ $("kineticControls").hidden=!kinetic;
+ $("gateLabel").textContent=kinetic?"Captação habilitada":"Admissão da água";
+ $("gateValue").textContent=fmt(gate*100,0)+"%";
+ $("headValue").textContent=fmt(h,0)+" m";
+ $("flowValue").textContent=fmt(+$("flow").value,1)+" m³/s";
+ $("velocityValue").textContent=fmt(v,1)+" m/s";
+ $("areaValue").textContent=fmt(A,0)+" m²";
+ $("power").textContent=fmt(state.power,3)+" MW";
+ $("rpm").textContent=fmt(state.rpm,0)+" rpm";
+ $("thirdLabel").textContent=kinetic?"Velocidade da corrente":"Vazão utilizada";
+ $("third").textContent=kinetic?fmt(v,1)+" m/s":fmt(state.flow,2)+" m³/s";
+ $("status").textContent=!active?
+  "Conjunto parado no modelo. Abra a admissão para observar o escoamento.":
+  !field?"Rotor em movimento, mas sem potência elétrica entregue neste modelo sem excitação/magnetização.":
+  "Geração ativa. A rotação é regulada; aumentar a admissão eleva a potência."+
+  (state.limited?" Limite da unidade atingido.":"");
+ $("play").textContent=running?"Pausar":"Retomar";
+ genFieldMaterials.forEach(m=>{
+  m.emissive.setHex(field?0x151515:0);
+ });
+ applyAppearance();pose();
+}
+function pose(){
+ rotor.rotation.y=angle;
+ genRotor.rotation.y=angle;
+ for(const s of streams){
+  s.line.visible=$("water").checked;
+  s.particles.forEach((p,i)=>{
+   p.visible=$("water").checked&&state.active;
+   if(p.visible){
+    const t=(time*(.18+.20*state.gate)+i/s.particles.length)%1;
+    p.position.copy(s.curve.getPointAt(t));
+   }
+  });
+ }
+ for(const s of electricalStreams){
+  s.particles.forEach((p,i)=>{
+   p.visible=state.power>0;
+   if(p.visible)p.position.copy(s.curve.getPointAt(
+    (time*.45+i/s.particles.length)%1));
+  });
+ }
+}
+function advance(dt){
+ const speed=+$("speed").value;
+ time+=dt*speed;
+ angle=(angle+state.rpm*2*Math.PI/60*dt*speed/60)%(Math.PI*2);
+ pose();
+}
+function resetCamera(mode="iso"){
+ controls.target.set(0,.9,0);
+ camera.zoom=1;
+ if(mode==="front")camera.position.set(10,1,0);
+ else if(mode==="top")camera.position.set(0,12,.01);
+ else camera.position.set(8,8,8);
+ camera.updateProjectionMatrix();controls.update();
+}
+function focus(which){
+ const local=which==="rotor"?V(0,0,0):
+  which==="shaft"?V(0,1.5,0):V(0,3.1,0);
+ assembly.updateMatrixWorld(true);
+ const target=assembly.localToWorld(local);
+ const direction=camera.position.clone().sub(controls.target).normalize();
+ controls.target.copy(target);
+ camera.position.copy(target).add(direction.multiplyScalar(12));
+ camera.zoom=2.1;camera.updateProjectionMatrix();controls.update();
+ $("inspection").textContent=which==="rotor"?
+  "Rotor hidráulico: recebe a ação da água e desenvolve torque. Observe a geometria das pás ou conchas e o percurso das partículas.":
+  which==="shaft"?
+  "Eixo: transmite o torque ao gerador. Neste modelo, o acoplamento é direto e os dois rotores giram à mesma velocidade.":
+  "Gerador: o rotor gira e o estator permanece fixo. As bobinas de cobre ao redor representam os enrolamentos onde ocorre a conversão eletromecânica.";
+}
+function setDefaults(){
+ const d=data[$("type").value];
+ $("head").value=d.h;
+ $("flow").max=d.max;$("flow").value=d.q;
+}
+function reference(){
+ $("reference").textContent=$("example").value==="serra"?
+  "Referência: uma unidade Francis de Serra da Mesa. Limite de 425 MW; parâmetros didáticos.":
+  $("example").value==="jirau"?
+  "Referência: uma unidade bulbo de Jirau. Limite de 75 MW; parâmetros didáticos.":
+  "Modelo genérico para comparar princípios de funcionamento.";
+}
+function resize(){
+ const w=$("viewer").clientWidth,h=$("viewer").clientHeight;
+ renderer.setSize(w,h);
+ const aspect=w/h,halfHeight=4.5;
+ camera.left=-halfHeight*aspect;camera.right=halfHeight*aspect;
+ camera.top=halfHeight;camera.bottom=-halfHeight;
+ camera.updateProjectionMatrix();
+}
+function animate(now){
+ const dt=last?Math.min((now-last)/1000,.05):0;
+ last=now;
+ if(running&&!document.hidden)advance(dt);
+ controls.update();renderer.render(scene,camera);
+ requestAnimationFrame(animate);
+}
+try{
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0xedf3f5);
+ camera=new THREE.OrthographicCamera(-6,6,4.5,-4.5,.1,100);
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+ $("viewer").appendChild(renderer.domElement);
+ controls=new OrbitControls(camera,renderer.domElement);
+ controls.enableDamping=true;controls.dampingFactor=.08;
+ controls.minZoom=.6;controls.maxZoom=4;
+ controls.enablePan=true;
+
+ scene.add(new THREE.HemisphereLight(0xffffff,0x6f8977,2.3));
+ const key=new THREE.DirectionalLight(0xffffff,3);
+ key.position.set(5,9,6);scene.add(key);
+ const fill=new THREE.DirectionalLight(0xb4d5ff,1.5);
+ fill.position.set(-6,3,-5);scene.add(fill);
+ const grid=new THREE.GridHelper(18,18,0xc6d7cd,0xdce7e0);
+ grid.position.y=-3.25;scene.add(grid);
+
+ $("type").addEventListener("change",()=>{
+  $("example").value="free";reference();setDefaults();build();
+ });
+ $("gen").addEventListener("change",()=>{
+  $("excitation").checked=true;build();
+ });
+ $("example").addEventListener("change",()=>{
+  const example=$("example").value;
+  if(example==="serra"){
+   $("type").value="francis";setDefaults();
+   $("head").value=100;$("flow").value=500;
+  }else if(example==="jirau"){
+   $("type").value="bulb";setDefaults();
+   $("head").value=15;$("flow").value=600;
+  }
+  reference();build();
+ });
+ ["head","flow","gate","velocity","area","excitation"].forEach(id=>
+  $(id).addEventListener("input",update));
+ ["opacity","labels","water"].forEach(id=>
+  $(id).addEventListener("input",()=>{applyAppearance();pose()}));
+ $("play").onclick=()=>{running=!running;update()};
+ $("step").onclick=()=>{running=false;advance(.08);update()};
+ $("stop").onclick=()=>{$("gate").value=0;update()};
+ $("iso").onclick=()=>resetCamera("iso");
+ $("front").onclick=()=>resetCamera("front");
+ $("top").onclick=()=>resetCamera("top");
+ document.querySelectorAll("[data-focus]").forEach(b=>
+  b.onclick=()=>focus(b.dataset.focus));
+
+ new ResizeObserver(resize).observe($("viewer"));
+ reference();setDefaults();build();resize();
+ $("loading").style.display="none";
+ window.hidroReady=true;
+ requestAnimationFrame(animate);
+}catch(error){
+ $("loading").textContent=
+  "Não foi possível iniciar o modelo 3D. Verifique o suporte a WebGL "+
+  "e a conexão. Detalhe: "+error.message;
+}
+</script>
+</body>
+</html>
