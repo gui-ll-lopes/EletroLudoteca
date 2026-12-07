@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EletroLudoteca | Eletricidade e Energia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#132940;font:16px system-ui,sans-serif}header{background:#10283f;color:white}main,footer,.wrap{width:min(1180px,92%);margin:auto}nav,.bar,.actions,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{padding:20px 0;border-bottom:1px solid #ffffff25}strong{font-size:21px;letter-spacing:-.8px}b{color:#97f3c1}a{text-decoration:none;color:inherit}nav a,footer{font-size:14px}section{padding:40px 0 46px;background:radial-gradient(#ffffff20 1px,transparent 1px) right center/16px 16px}h1{font-size:clamp(32px,4vw,54px);line-height:1.1;letter-spacing:-.045em;margin:0 0 16px}section p{margin:0;color:#d5e4ed;line-height:1.55}main{padding:30px 0}.bar,aside{flex-wrap:wrap}input,button,.actions a{font:600 14px system-ui;border:1px solid #d4dfe7;background:white;color:#25435b;border-radius:10px;padding:12px 16px;cursor:pointer}input{font-weight:400;cursor:text;width:min(100%,330px)}aside{display:flex;gap:7px}button[aria-pressed=true],.actions a:first-child{background:#123d42;color:white;border-color:#123d42}button:hover,.actions a:hover{box-shadow:0 0 0 2px #36ab89}#count{font-size:14px;color:#506576;margin:20px 0 14px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:18px}article{display:flex;flex-direction:column;max-width:560px;background:white;border:1px solid #dde4ec;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px #18385f06}figure{margin:0;display:grid;place-items:center;height:132px;background-image:radial-gradient(#10283f21 1px,transparent 1px);background-size:13px 13px}svg{width:110px;stroke:currentColor;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}article div{padding:19px;flex:1}small{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:750;color:#146854}h2{font-size:20px;letter-spacing:-.5px;margin:7px 0}article p{font-size:14px;line-height:1.55;color:#506576;margin:0}.actions{padding:0 18px 19px;flex:none;gap:8px}.actions a{text-align:center;flex:1;padding:11px 4px}footer{border-top:1px solid #d4dfe7;padding:22px 0 36px;line-height:1.7}summary{cursor:pointer;font-weight:650;justify-content:start}summary:before{content:'＋'}details[open] summary:before{content:'−'}@media(max-width:650px){input{width:100%}button{padding:10px;font-size:13px}section{padding:30px 0}nav a{font-size:12px}strong{font-size:18px}}
+</style>
+<header><div class="wrap"><nav><strong><b>ϟ</b> Eletro<b>Ludoteca</b></strong><a href="#ajuda">Como usar ↓</a></nav>
+<section><h1>Eletricidade e energia<br><b>na prática</b></h1><p>Jogos, simuladores e laboratórios virtuais para explorar no navegador ou baixar para a aula.</p></section></div></header>
+<main><div class="bar"><aside aria-label="Filtrar por tipo"></aside><input type="search" placeholder="Buscar por título ou assunto" aria-label="Buscar por título ou assunto"></div>
+<p id="count" role="status"></p><div id="grid"></div><noscript>Ative o JavaScript para consultar o catálogo.</noscript></main>
+<footer><details id="ajuda"><summary>Como abrir ou baixar uma atividade?</summary><p>Clique na capa ou no botão verde para abrir em outra aba. Para usar sem internet, escolha “Baixar” e abra o arquivo HTML salvo no navegador. No celular, selecione “Abrir com” e escolha o navegador. Teste o arquivo antes da aula.</p></details><p>Prof. Me. Guilherme Lopes · <a href="https://github.com/gui-ll-lopes/EletroLudoteca">Repositório no GitHub ↗</a></p></footer>
+<script>
+// Título, tipo, arquivo na mesma pasta, descrição, cor e desenho da capa.
+const catalogo=[
+['Guardião Solar','Jogo','Guardiao_Solar_Economia_Circular_FV.html','Investigue o estado dos módulos fotovoltaicos e decida quais podem ganhar uma segunda vida.','#ffe5a9','M50 9L78 19V40Q78 61 50 72Q22 61 22 40V19Z M54 20L37 43H49L46 58L64 34H51Z'],
+['Laboratório fotovoltaico','Laboratório','Laboratorio_Fotovoltaico_IFSP_Boituva_V5_Mobile.html','Monte um sistema no telhado didático, escolha o inversor e faça inspeções e ensaios.','#b9eddc','M23 23H77L88 56H12Z M41 23L37 56M59 23L63 56M18 39H82M50 56V68M34 68H66M63 16A10 10 0 0 1 83 16M73 3V6M88 6L85 9'],
+['EoloLab','Simulador','SIMULADOR-TURBINAS-EOLICAS.html','Compare aerogeradores de eixo horizontal e vertical e observe o efeito da velocidade do vento.','#cce8ff','M46 69L49 37H53L56 69M36 69H66M51 30L44 7Q56 6 54 30L78 42Q73 51 53 36L28 51Q24 41 47 32Z M12 19H32M7 26H25M74 21H93'],
+['HidroLab 3D','Simulador','SIMULADOR-TURBINAS-HIDRAULICAS.html','Combine turbinas hidráulicas e geradores para acompanhar a transformação da energia da água.','#dcdafe','M50 10A23 23 0 1 1 49.99 10M50 33Q32 34 35 16M50 33Q49 15 65 16M50 33Q68 32 66 49M50 33Q51 51 35 50M10 61Q20 54 30 61T50 61T70 61T90 61M10 70Q20 63 30 70T50 70T70 70T90 70'],
+['Solar Arcade','Jogo','Solar_Arcade_Boituva_V8.html','Capture a radiação direta, difusa e refletida enquanto o dia avança. Tente superar seu recorde.','#ffdbbf','M50 15A13 13 0 1 1 49.99 15M50 4V9M26 28H31M69 28H74M33 11L37 15M67 11L63 15M50 46V52M30 43L34 39M70 43L66 39M24 57H76L81 68H19Z'],
+['Instalador fotovoltaico','Jogo','arcade-8bit.html','Explore a rotina de instalação de um sistema de energia solar em um jogo de 8 bits.','#dceebc','M25 26H75Q83 26 86 42L90 58Q88 73 76 64L65 53H35L24 64Q12 73 10 58L14 42Q17 26 25 26ZM25 40H39M32 33V47M65 43H66M74 36H75M50 26V16H61V8'],
+['LDig · Eletrônica digital','Simulador','simulador-eletronica-digital-v10.html','Monte circuitos com portas lógicas e flip-flops e teste como as entradas alteram as saídas.','#cce4fa','M26 15H74V63H26ZM39 28H61V50H39ZM36 7V15M50 7V15M64 7V15M36 63V71M50 63V71M64 63V71M16 26H26M16 39H26M16 52H26M74 26H84M74 39H84M74 52H84'],
+['Massa, mola e amortecedor','Simulador','Simulador_Massa_Mola_Amortecedor.html','Varie a massa, a rigidez da mola e o amortecimento e observe como as oscilações mudam.','#f5d7e6','M20 9H80M36 9V15L26 20L46 26L26 32L46 38L36 43V49M64 9V30M57 30H71M54 22V39H74V22M64 39V49M23 49H77V68H23Z']
+];
+const q=document.querySelector('input'),grid=document.querySelector('#grid'),count=document.querySelector('#count'),filters=document.querySelector('aside');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let tipo='Todos';
+for(const [key,label] of Object.entries({Todos:'Todos',Jogo:'Jogos',Simulador:'Simuladores',Laboratório:'Laboratórios'})){
+ const btn=document.createElement('button');btn.textContent=label;btn.value=key;btn.onclick=()=>{tipo=key;render()};filters.append(btn)
+}
+function render(){
+ for(const btn of filters.children)btn.setAttribute('aria-pressed',btn.value===tipo);
+ const items=catalogo.filter(([t,k,f,d])=>(tipo==='Todos'||k===tipo)&&norm(q.value.trim()).split(/\s+/).every(w=>norm([t,k,f,d].join(' ')).includes(w)));
+ count.textContent=items.length?items.length+(items.length===1?' recurso':' recursos'):'Nenhum resultado. Altere a busca ou selecione Todos.';
+ grid.innerHTML=items.map(([t,k,f,d,c,path])=>`<article><a href="${f}" target="_blank" rel="noopener" aria-label="Abrir ${t}"><figure style="background-color:${c}"><svg viewBox="0 0 100 78" aria-hidden="true"><path d="${path}"/></svg></figure></a><div><small>${k}</small><h2>${t}</h2><p>${d}</p></div><div class="actions"><a href="${f}" target="_blank" rel="noopener">${k==='Jogo'?'Jogar':k==='Simulador'?'Simular':'Acessar'} ↗</a><a href="${f}" download aria-label="Baixar ${t}">↓ Baixar</a></div></article>`).join('')
+}
+q.oninput=render;render();
+</script></html>
